@@ -1,2 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: '/APP/' });
+export default defineConfig({ base: '/esoterica/' });
