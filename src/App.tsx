@@ -1,22 +1,9 @@
 import { useMemo, useState } from 'react';
+import { tarotDeck, type TarotCard } from './tarot';
 import { Sparkles, Compass, BookOpen, ScrollText, UserRound, Sun, Moon, ArrowUpRight, Plus, Heart, RotateCcw, Stars, CalendarDays, ChevronRight, WandSparkles } from 'lucide-react';
 
 type Tab = 'home'|'divination'|'discover'|'records'|'profile';
 type RecordItem = { id:number; title:string; detail:string; date:string };
-const deck = [
-  ['愚者','The Fool','新的旅程正向你展开。保持好奇，允许自己从轻盈的一步开始。','始于勇气','0'],
-  ['魔术师','The Magician','你已经拥有启动所需的资源。把想法聚焦，先完成眼前最重要的一件事。','化念为行','I'],
-  ['女祭司','The High Priestess','安静下来，答案可能藏在尚未说出口的直觉里。给自己一点独处的时间。','聆听内在','II'],
-  ['皇后','The Empress','滋养与创造的能量正在生长。照顾好身体、关系与正在孕育的计划。','丰盛生长','III'],
-  ['皇帝','The Emperor','为重要的事建立边界与秩序。清晰的计划会让你更有安全感。','建立秩序','IV'],
-  ['恋人','The Lovers','一次选择需要与你真正重视的价值观保持一致。坦诚沟通会带来清晰。','真诚选择','VI'],
-  ['战车','The Chariot','方向比速度更重要。确定目标后，减少分心，稳稳向前。','坚定前行','VII'],
-  ['力量','Strength','温柔并不意味着软弱。耐心、同理心和自我接纳是此刻的力量。','温柔有力','VIII'],
-  ['隐者','The Hermit','暂时从外界的声音中退后一步。独立思考能帮助你找到自己的节奏。','向内探寻','IX'],
-  ['命运之轮','Wheel of Fortune','变化是生活的一部分。保持弹性，留意新出现的可能性。','顺势而变','X'],
-  ['星星','The Star','给希望留一个位置。即使进展缓慢，也值得继续照顾心中的愿景。','心怀希望','XVII'],
-  ['太阳','The Sun','坦率表达、分享喜悦。把注意力放在真实而具体的小小成就上。','明朗喜悦','XIX']
-] as const;
 const fortunes = [
   ['宜整理','把散落的想法写下来，优先处理一件小事。','沟通','表达需求时多一点耐心，先倾听再回应。','木'],
   ['宜探索','尝试一个新方法，让好奇心带你走出惯性。','创造','灵感适合记录，不必急着一次做到完美。','火'],
@@ -30,8 +17,9 @@ const nav: {id:Tab;label:string;Icon:typeof Sparkles}[] = [{id:'home',label:'首
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');
  const [records,setRecords]=useState<RecordItem[]>(()=>{try{return JSON.parse(localStorage.getItem('xz-records')||'[]')}catch{return[]}});
- const [draw,setDraw]=useState<number|null>(null);
- const [reversed,setReversed]=useState(false);
+ const [drawnCards,setDrawnCards]=useState<Array<{card:TarotCard;reversed:boolean}>>([]);
+ const [spread,setSpread]=useState<'single'|'three'>('single');
+ const [revealed,setRevealed]=useState(false);
  const [topic,setTopic]=useState('自我成长');
  const [question,setQuestion]=useState('');
  const [birth,setBirth]=useState({date:'',time:'12:00',place:'',calendar:'公历'});
@@ -42,8 +30,8 @@ export default function App(){
  const fortune=useMemo(()=>fortunes[(today.getDate()+today.getMonth())%fortunes.length],[ ]);
  const persist=(items:RecordItem[])=>{setRecords(items);localStorage.setItem('xz-records',JSON.stringify(items));};
  const saveRecord=(title:string,detail:string)=>persist([{id:Date.now(),title,detail,date:dateLabel},...records]);
- const startDraw=()=>{setDraw(Math.floor(Math.random()*deck.length));setReversed(Math.random()<.0);};
- const currentCard=draw===null?null:deck[draw];
+ const startDraw=()=>{const count=spread==='three'?3:1;const pool=[...tarotDeck];const picked:Array<{card:TarotCard;reversed:boolean}>=[];for(let i=0;i<count;i++){const index=Math.floor(Math.random()*pool.length);const card=pool.splice(index,1)[0];picked.push({card,reversed:Math.random()<0.5});}setDrawnCards(picked);setRevealed(false);};
+ const currentCard=drawnCards[0]?.card??null;
  const askAI=()=>{const q=aiQuestion.trim();if(!q)return;setAiAnswer('可以先把这个问题拆成三个部分：\n\n一、你真正想确认的是什么？把期待与担忧分别写下来。\n\n二、目前有哪些事实是你能够验证和掌握的？先区分事实、感受与猜测。\n\n三、接下来 24 小时内，哪一个小行动能让你更接近想要的状态？\n\n关于「'+q+'」，建议把传统命理视为自我观察的文化视角，而不是确定的预言。重要决定仍请结合现实信息与专业意见。');};
  const go=(id:Tab)=>{setTab(id);window.scrollTo({top:0,behavior:'smooth'});};
  const heading=({home:'观己知心',divination:'探索指引',discover:'东方灵感',records:'心迹留存',profile:'个人空间'} as const)[tab];
@@ -67,7 +55,20 @@ export default function App(){
    {tab==='divination'&&<section className="page"><div className="page-intro"><span className="eyebrow">DIVINATION & REFLECTION</span><h1>{heading}</h1><p>不问既定答案，先听见内心的声音。</p></div>
     <div className="tool-tabs"><button className={expanded==='bazi'?'selected':''} onClick={()=>setExpanded('bazi')}>八字命盘</button><button className={expanded==='tarot'?'selected':''} onClick={()=>setExpanded('tarot')}>塔罗抽牌</button><button className={expanded==='ai'?'selected':''} onClick={()=>setExpanded('ai')}>AI 问命</button></div>
     {expanded==='bazi'&&<div className="panel"><div className="panel-heading"><span className="panel-icon">命</span><div><h2>建立你的命盘档案</h2><p>出生信息仅用于本次命理体验</p></div></div><label>出生日期</label><input type="date" value={birth.date} onChange={e=>setBirth({...birth,date:e.target.value})}/><label>出生时间</label><input type="time" value={birth.time} onChange={e=>setBirth({...birth,time:e.target.value})}/><label>出生地点</label><input placeholder="例如：浙江杭州" value={birth.place} onChange={e=>setBirth({...birth,place:e.target.value})}/><label>历法类型</label><div className="choice-row">{['公历','农历'].map(x=><button key={x} className={birth.calendar===x?'chosen':''} onClick={()=>setBirth({...birth,calendar:x})}>{x}</button>)}</div><button className="primary-btn" disabled={!birth.date||!birth.place.trim()} onClick={()=>saveRecord('八字档案',birth.date+' '+birth.time+' · '+birth.place+' · '+birth.calendar)}>保存出生资料 <ArrowUpRight size={16}/></button><p className="hint">说明：当前版本先建立出生资料与记录流程。精确四柱排盘需接入经过校验的历法/节气算法；未接入前不会生成虚构命盘。</p></div>}
-    {expanded==='tarot'&&<div className="panel tarot-panel"><span className="eyebrow">A CARD FOR YOUR MOMENT</span><h2>让一张牌，照见此刻</h2><p className="muted">选择一个你想探索的主题，静心想好问题。</p><div className="choice-row topic-row">{['自我成长','爱情关系','事业方向','今日指引'].map(x=><button key={x} className={topic===x?'chosen':''} onClick={()=>setTopic(x)}>{x}</button>)}</div><textarea value={question} onChange={e=>setQuestion(e.target.value)} placeholder="此刻，你最想了解什么？（选填）"/><div className="card-stage">{currentCard?<div className="revealed-card"><span className="card-number">{currentCard[4]}</span><div className="card-art">✧<span>☼</span>✧</div><h3>{currentCard[0]}</h3><small>{currentCard[1]}</small><em>{reversed?'逆位':'正位'}</em></div>:<div className="back-card"><span>玄</span><small>XUANZHI · TAROT</small></div>}</div>{currentCard&&<div className="reading"><span className="gold-label">{topic} · {reversed?'逆位':'正位'}</span><h3>{currentCard[3]}</h3><p>{currentCard[2]}</p></div>}<button className="primary-btn" onClick={()=>{if(currentCard)saveRecord('塔罗 · '+currentCard[0],topic+'｜'+currentCard[2]);startDraw()}}><Sparkles size={16}/>{currentCard?'再抽一张':'开始抽牌'}</button><p className="hint">抽牌由本地随机数生成；牌义用于反思与娱乐，不代表确定预言。</p></div>}
+    {expanded==='tarot'&&<div className="panel tarot-panel"><span className="eyebrow">THE 78-CARD TAROT</span><h2>让牌面映照此刻</h2><p className="muted">静心想好问题，选择牌阵，翻开属于你的指引。</p>
+      <div className="choice-row topic-row">{['自我成长','爱情关系','事业方向','今日指引'].map(x=><button key={x} className={topic===x?'chosen':''} onClick={()=>setTopic(x)}>{x}</button>)}</div>
+      <textarea value={question} onChange={e=>setQuestion(e.target.value)} placeholder="此刻，你最想了解什么？（选填）"/>
+      <div className="spread-picker"><span>选择牌阵</span><div className="choice-row"><button className={spread==='single'?'chosen':''} onClick={()=>{setSpread('single');setDrawnCards([]);setRevealed(false)}}>单张指引 · 1张</button><button className={spread==='three'?'chosen':''} onClick={()=>{setSpread('three');setDrawnCards([]);setRevealed(false)}}>过去现在未来 · 3张</button></div></div>
+      <div className={'tarot-tableau '+(spread==='three'?'three-card':'')}>
+       {drawnCards.length===0?<div className="deck-placeholder"><div className="back-card"><span>玄</span><small>78 CARDS · XUANZHI</small></div><p>牌组已就绪 · 78 张完整牌库</p></div>:drawnCards.map((item,index)=><div className="drawn-slot" key={item.card.id}><span className="position-label">{spread==='three'?['过去','现在','未来'][index]:'此刻指引'}</span><button className={'flip-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)} aria-label="翻开塔罗牌"><span className="flip-inner"><span className="flip-front"><span>玄</span><small>XUANZHI TAROT</small></span><span className={'flip-back '+(item.reversed?'is-reversed':'')}><small>{item.card.number}</small><b>{item.card.name}</b><em>{item.card.english}</em><i>{item.reversed?'逆位':'正位'}</i></span></span></button></div>)}
+      </div>
+      {drawnCards.length>0&&revealed&&<div className="tarot-readings">{drawnCards.map((item,index)=><article className="reading" key={item.card.id}><span className="gold-label">{spread==='three'?['过去 · 已发生的影响','现在 · 正在面对的课题','未来 · 可以发展的方向'][index]:'当下指引'} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3><p className="card-keywords">{item.reversed?item.card.reversed:item.card.upright}</p><p>{item.reversed?item.card.reversedMeaning:item.card.uprightMeaning}</p></article>)}
+       <p className="reading-summary">围绕「{topic}」{question.trim()?'，你提出的问题是：'+question.trim()+'。':'，'}这组牌更适合作为观察当下的视角，而不是替你决定结果。</p>
+       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('\n')+'\n主题：'+topic+'\n问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
+      </div>}
+      <button className="primary-btn" onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
+      <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
+     </div>}
     {expanded==='ai'&&<div className="panel"><div className="panel-heading"><span className="panel-icon">问</span><div><h2>把心中的问题说出来</h2><p>AI 陪你梳理思路，而非替你决定人生</p></div></div><textarea value={aiQuestion} onChange={e=>setAiQuestion(e.target.value)} placeholder="最近有什么事情让你感到困惑？"/><button className="primary-btn" onClick={askAI} disabled={!aiQuestion.trim()}><WandSparkles size={16}/>生成思考指引</button>{aiAnswer&&<div className="answer"><span className="gold-label">给你的一份思考指引</span><p>{aiAnswer}</p><button className="text-btn" onClick={()=>saveRecord('AI 思考指引',aiQuestion+'｜'+aiAnswer)}>保存到记录 <ChevronRight size={14}/></button></div>}<p className="hint">当前为本地体验版示范回复，尚未连接真实 AI 服务。正式接入需由服务端调用模型 API。</p></div>}
    </section>}
    {tab==='discover'&&<section className="page"><div className="page-intro"><span className="eyebrow">KNOWLEDGE & CULTURE</span><h1>东方灵感</h1><p>从节气、五行与古老智慧中，发现生活的节奏。</p></div><div className="discover-banner"><span>廿四节气 · 二十四种时间的诗意</span><h2>顺时而为<br/><em>与自然共生</em></h2><p>理解季节的变化，也理解自己的节奏。</p></div><div className="knowledge-list">{[['五行入门','木、火、土、金、水，理解传统文化中的关系与变化。','五行'],['天干地支','认识古人记录时间的符号系统。','干支'],['十二生肖','从民俗文化角度了解生肖传统与象征。','生肖'],['节气之美','二十四节气与日常起居、饮食文化。','节气']].map(([t,d,s])=><button className="knowledge-item" key={t} onClick={()=>saveRecord('收藏知识 · '+t,d)}><span>{s}</span><div><b>{t}</b><small>{d}</small></div><Heart size={17}/></button>)}</div><p className="hint">知识内容为传统文化介绍，不将民俗象征表述为科学结论。</p></section>}
