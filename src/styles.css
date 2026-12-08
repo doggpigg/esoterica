@@ -31,3 +31,6 @@ select{width:100%;border:1px solid #41404a;background:#191c27;color:#eee;padding
 .culture-result-head h3{font-size:16px;line-height:1.6}
 .culture-result-item{gap:10px}
 .culture-result-item p{line-height:1.85}
+
+/* Account registration, cloud sync and privacy controls */
+.user-system{margin:18px 0;padding:18px}.user-system .panel-heading p{overflow-wrap:anywhere}.user-system input{margin-bottom:3px}.user-system .primary-btn{display:flex;align-items:center;gap:8px}.auth-message{padding:10px 12px;background:#c8a66a12;border:1px solid #c8a66a33;color:#d6bd8c;font-size:10px;line-height:1.8;overflow-wrap:anywhere}.user-system .text-btn{margin-top:12px}.settings-list button svg{width:16px;color:#8d867c}.settings-list button:last-child{color:#c58e85}.settings-list button:last-child svg{color:#b67a70}
