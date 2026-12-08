@@ -72,10 +72,7 @@ export default function App(){
       </div>
       {drawnCards.length>0&&revealed&&<div className="tarot-readings">{drawnCards.map((item,index)=><article className="reading" key={item.card.id}><span className="gold-label">{spread==='three'?['过去 · 已发生的影响','现在 · 正在面对的课题','未来 · 可以发展的方向'][index]:'当下指引'} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3><p className="card-keywords">{item.reversed?item.card.reversed:item.card.upright}</p><p>{item.reversed?item.card.reversedMeaning:item.card.uprightMeaning}</p></article>)}
        <p className="reading-summary">围绕「{topic}」{question.trim()?'，你提出的问题是：'+question.trim()+'。':'，'}这组牌更适合作为观察当下的视角，而不是替你决定结果。</p>
-       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('
-')+'
-主题：'+topic+'
-问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
+        <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('\n')+'\n主题：'+topic+'\n问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
       </div>}
       <button className="primary-btn" onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
       <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
