@@ -7,7 +7,7 @@ const hidden:Record<string,string[]>={子:['癸'],丑:['己','癸','辛'],寅:['
 const elements=['木','火','土','金','水'];
 function god(day:string,other:string){const a=stemElement[day],b=stemElement[other],same=polarity[day]===polarity[other];if(a===b)return same?'比肩':'劫财';if(elements[(elements.indexOf(a)+1)%5]===b)return same?'食神':'伤官';if(elements[(elements.indexOf(a)+2)%5]===b)return same?'偏财':'正财';if(elements[(elements.indexOf(a)+3)%5]===b)return same?'七杀':'正官';return same?'偏印':'正印';}
 export function calculateBazi(input:{date:string;time:string;calendar:string;place:string;leap?:boolean}):BaziResult{
- const [y,m,d]=input.date.split('-').map(Number);let lunar:Lunar;
+ const [y,m,d]=input.date.split('-').map(Number);let lunar:any;
  if(input.calendar==='农历')lunar=Lunar.fromYmd(y,input.leap?-m:m,d);
  else{const [hh,mm]=input.time&&input.time!=='未知'?input.time.split(':').map(Number):[12,0];lunar=Solar.fromYmdHms(y,m,d,hh,mm,0).getLunar();}
  const solar=lunar.getSolar();
