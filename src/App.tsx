@@ -4,7 +4,12 @@ import { calculateBazi, type BaziResult } from './bazi';
 import { Sparkles, Compass, BookOpen, ScrollText, UserRound, Sun, Moon, ArrowUpRight, Plus, Heart, RotateCcw, Stars, CalendarDays, ChevronRight, WandSparkles, Trash2, MessageCircle } from 'lucide-react';
 
 type Tab = 'home'|'divination'|'discover'|'records'|'profile';
-type RecordItem = { id:number; title:string; detail:string; date:string };\ntype AuthSession = { access_token:string; refresh_token?:string; user:{id:string;email?:string} };\nconst CLOUD_URL=(import.meta.env.VITE_SUPABASE_URL||'').replace(/\\/$/,'');\nconst CLOUD_KEY=import.meta.env.VITE_SUPABASE_ANON_KEY||'';\nconst cloudReady=Boolean(CLOUD_URL&&CLOUD_KEY);\nasync function cloudRequest(path:string,options:RequestInit={},token?:string){if(!cloudReady)throw new Error('云端服务尚未配置');const response=await fetch(CLOUD_URL+path,{...options,headers:{apikey:CLOUD_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{Authorization:'Bearer '+CLOUD_KEY}),...(options.headers||{})}});const body=await response.text();if(!response.ok)throw new Error(body||'云端请求失败');return body?JSON.parse(body):null;}
+type RecordItem = { id:number; title:string; detail:string; date:string };
+type AuthSession = { access_token:string; refresh_token?:string; user:{id:string;email?:string} };
+const CLOUD_URL=(import.meta.env.VITE_SUPABASE_URL||'').replace(/\/$/,'');
+const CLOUD_KEY=import.meta.env.VITE_SUPABASE_ANON_KEY||'';
+const cloudReady=Boolean(CLOUD_URL&&CLOUD_KEY);
+async function cloudRequest(path:string,options:RequestInit={},token?:string){if(!cloudReady)throw new Error('云端服务尚未配置');const headers:Record<string,string>={apikey:CLOUD_KEY,'Content-Type':'application/json',Authorization:'Bearer '+(token||CLOUD_KEY)};if(options.headers&&typeof options.headers==='object'&&!Array.isArray(options.headers))Object.assign(headers,options.headers);const response=await fetch(CLOUD_URL+path,{...options,headers});const body=await response.text();if(!response.ok)throw new Error(body||'云端请求失败');return body?JSON.parse(body):null;}
 const fortunes = [
   ['宜整理','把散落的想法写下来，优先处理一件小事。','沟通','表达需求时多一点耐心，先倾听再回应。','木'],
   ['宜探索','尝试一个新方法，让好奇心带你走出惯性。','创造','灵感适合记录，不必急着一次做到完美。','火'],
