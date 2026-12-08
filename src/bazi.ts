@@ -8,10 +8,10 @@ const elements=['木','火','土','金','水'];
 function god(day:string,other:string){const a=stemElement[day],b=stemElement[other],same=polarity[day]===polarity[other];if(a===b)return same?'比肩':'劫财';if(elements[(elements.indexOf(a)+1)%5]===b)return same?'食神':'伤官';if(elements[(elements.indexOf(a)+2)%5]===b)return same?'偏财':'正财';if(elements[(elements.indexOf(a)+3)%5]===b)return same?'七杀':'正官';return same?'偏印':'正印';}
 export function calculateBazi(input:{date:string;time:string;calendar:string;place:string;leap?:boolean}):BaziResult{
  const [y,m,d]=input.date.split('-').map(Number);let lunar:Lunar;
- if(input.calendar==='农历')lunar=Lunar.fromYmd(input.leap?-y:y,m,d);
+ if(input.calendar==='农历')lunar=Lunar.fromYmd(y,input.leap?-m:m,d);
  else{const [hh,mm]=input.time&&input.time!=='未知'?input.time.split(':').map(Number):[12,0];lunar=Solar.fromYmdHms(y,m,d,hh,mm,0).getLunar();}
  const ec=lunar.getEightChar(),day=ec.getDayGan(),vals=[ec.getYear(),ec.getMonth(),ec.getDay(),input.time&&input.time!=='未知'?ec.getTime():''];
  const pillars:Pillar[]=vals.map((v,i)=>{if(!v)return{name:'时柱',gan:'—',zhi:'—',element:'未知',tenGod:'未知',hidden:[]};const gan=v.charAt(0),zhi=v.charAt(1);return{name:['年柱','月柱','日柱','时柱'][i],gan,zhi,element:stemElement[gan],tenGod:i===2?'日主':god(day,gan),hidden:hidden[zhi]||[]};});
  const counts:Record<string,number>={木:0,火:0,土:0,金:0,水:0};pillars.forEach(p=>{if(p.element!=='未知')counts[p.element]++;p.hidden.forEach(g=>counts[stemElement[g]]++);});
- return{pillars,dayMaster:day,dayElement:stemElement[day],counts,strengthNote:'五行数量按四柱天干与地支藏干统计，未纳入季节旺衰、根气、合冲刑害等综合权重；不直接判定身强身弱。',solarDate:input.calendar==='公历'?input.date:Solar.fromYmd(y,m,d).toYmd(),lunarDate:lunar.toString()};
+ return{pillars,dayMaster:day,dayElement:stemElement[day],counts,strengthNote:'五行数量按四柱天干与地支藏干统计，未纳入季节旺衰、根气、合冲刑害等综合权重；不直接判定身强身弱。',solarDate:input.calendar==='公历'?input.date:lunar.getSolar().toYmd(),lunarDate:lunar.toString()};
 }
