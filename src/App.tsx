@@ -4,7 +4,9 @@ import { calculateBazi, type BaziResult } from './bazi';
 import { Sparkles, Compass, BookOpen, ScrollText, UserRound, Sun, Moon, ArrowUpRight, Plus, Heart, RotateCcw, Stars, CalendarDays, ChevronRight, WandSparkles, Send, Trash2, MessageCircle } from 'lucide-react';
 
 type Tab = 'home'|'divination'|'discover'|'records'|'profile';
-type RecordItem = { id:number; title:string; detail:string; date:string };\ntype ChatMessage = { role:'user'|'assistant'; content:string; at:number };\ntype ChatThread = { id:string; title:string; updatedAt:number; messages:ChatMessage[] };
+type RecordItem = { id:number; title:string; detail:string; date:string };
+type ChatMessage = { role:'user'|'assistant'; content:string; at:number };
+type ChatThread = { id:string; title:string; updatedAt:number; messages:ChatMessage[] };
 const fortunes = [
   ['宜整理','把散落的想法写下来，优先处理一件小事。','沟通','表达需求时多一点耐心，先倾听再回应。','木'],
   ['宜探索','尝试一个新方法，让好奇心带你走出惯性。','创造','灵感适合记录，不必急着一次做到完美。','火'],
@@ -35,7 +37,15 @@ export default function App(){
  const saveRecord=(title:string,detail:string)=>persist([{id:Date.now(),title,detail,date:dateLabel},...records]);
  const startDraw=()=>{const count=spread==='three'?3:1;const pool=[...tarotDeck];const picked:Array<{card:TarotCard;reversed:boolean}>=[];for(let i=0;i<count;i++){const index=Math.floor(Math.random()*pool.length);const card=pool.splice(index,1)[0];picked.push({card,reversed:Math.random()<0.5});}setDrawnCards(picked);setRevealed(false);};
  const currentCard=drawnCards[0]?.card??null;
- const askAI=()=>{const q=aiQuestion.trim();if(!q)return;setAiAnswer('可以先把这个问题拆成三个部分：\n\n一、你真正想确认的是什么？把期待与担忧分别写下来。\n\n二、目前有哪些事实是你能够验证和掌握的？先区分事实、感受与猜测。\n\n三、接下来 24 小时内，哪一个小行动能让你更接近想要的状态？\n\n关于「'+q+'」，建议把传统命理视为自我观察的文化视角，而不是确定的预言。重要决定仍请结合现实信息与专业意见。');};
+ const askAI=()=>{const q=aiQuestion.trim();if(!q)return;setAiAnswer('可以先把这个问题拆成三个部分：
+
+一、你真正想确认的是什么？把期待与担忧分别写下来。
+
+二、目前有哪些事实是你能够验证和掌握的？先区分事实、感受与猜测。
+
+三、接下来 24 小时内，哪一个小行动能让你更接近想要的状态？
+
+关于「'+q+'」，建议把传统命理视为自我观察的文化视角，而不是确定的预言。重要决定仍请结合现实信息与专业意见。');};
  const go=(id:Tab)=>{setTab(id);window.scrollTo({top:0,behavior:'smooth'});};
  const heading=({home:'观己知心',divination:'探索指引',discover:'东方灵感',records:'心迹留存',profile:'个人空间'} as const)[tab];
  return <div className="app-shell">
@@ -67,7 +77,10 @@ export default function App(){
       </div>
       {drawnCards.length>0&&revealed&&<div className="tarot-readings">{drawnCards.map((item,index)=><article className="reading" key={item.card.id}><span className="gold-label">{spread==='three'?['过去 · 已发生的影响','现在 · 正在面对的课题','未来 · 可以发展的方向'][index]:'当下指引'} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3><p className="card-keywords">{item.reversed?item.card.reversed:item.card.upright}</p><p>{item.reversed?item.card.reversedMeaning:item.card.uprightMeaning}</p></article>)}
        <p className="reading-summary">围绕「{topic}」{question.trim()?'，你提出的问题是：'+question.trim()+'。':'，'}这组牌更适合作为观察当下的视角，而不是替你决定结果。</p>
-       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('\n')+'\n主题：'+topic+'\n问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
+       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('
+')+'
+主题：'+topic+'
+问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
       </div>}
       <button className="primary-btn" onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
       <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
