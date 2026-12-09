@@ -100,3 +100,12 @@ html[data-theme="light"] .chat-messages{background:transparent}
 html[data-theme="light"] .chat-bubble.user p{color:#453e35}
 html[data-theme="light"] .auth-message{color:#725c39;background:#98733b0b;border-color:#98733b33}
 html[data-theme="light"] .deck-placeholder p{color:#796b54}
+
+/* Dark theme: improve native date/time picker icon contrast */
+html[data-theme="dark"] .panel input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] .panel input[type="time"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator{
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+}
