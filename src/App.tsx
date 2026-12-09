@@ -23,6 +23,8 @@ const nav: {id:Tab;label:string;Icon:typeof Sparkles}[] = [{id:'home',label:'首
 
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');
+ const [theme,setTheme]=useState<'dark'|'light'>(()=>localStorage.getItem('xz-theme')==='light'?'light':'dark');
+ useEffect(()=>{localStorage.setItem('xz-theme',theme);document.documentElement.dataset.theme=theme;},[theme]);
  const [records,setRecords]=useState<RecordItem[]>(()=>{try{return JSON.parse(localStorage.getItem('xz-records')||'[]')}catch{return[]}});
  const [drawnCards,setDrawnCards]=useState<Array<{card:TarotCard;reversed:boolean}>>([]);
  const [spread,setSpread]=useState<'single'|'three'>('single');
@@ -54,8 +56,8 @@ export default function App(){
  const currentCard=drawnCards[0]?.card??null;
  const go=(id:Tab)=>{setTab(id);window.scrollTo({top:0,behavior:'smooth'});};
  const heading=({home:'观己知心',divination:'探索指引',discover:'东方灵感',records:'心迹留存',profile:'个人空间'} as const)[tab];
- return <div className="app-shell">
-  <header className="topbar"><div className="brand"><span className="brand-mark">玄</span><span><b>玄知</b><small>XUANZHI</small></span></div><button className="icon-btn" aria-label="每日提醒"><Moon size={18}/></button></header>
+ return <div className={`app-shell theme-${theme}`}>
+  <header className="topbar"><div className="brand"><span className="brand-mark">玄</span><span><b>玄知</b><small>XUANZHI</small></span></div><button className="icon-btn theme-toggle" type="button" aria-label={theme==='dark'?'切换白天模式':'切换夜间模式'} title={theme==='dark'?'白天模式':'夜间模式'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button></header>
   <main>
    {tab==='home'&&<section className="page">
     <div className="eyebrow">{dateLabel} <span>·</span> 今日宜观心</div>
