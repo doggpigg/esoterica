@@ -23,6 +23,9 @@ const nav: {id:Tab;label:string;Icon:typeof Sparkles}[] = [{id:'home',label:'首
 
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');
+ const [introVisible,setIntroVisible]=useState(true);
+ const [introFade,setIntroFade]=useState(false);
+ useEffect(()=>{const fade=window.setTimeout(()=>setIntroFade(true),3000);const hide=window.setTimeout(()=>setIntroVisible(false),3900);return()=>{window.clearTimeout(fade);window.clearTimeout(hide)};},[]);
  const [theme,setTheme]=useState<'dark'|'light'>(()=>localStorage.getItem('xz-theme')==='light'?'light':'dark');
  useEffect(()=>{localStorage.setItem('xz-theme',theme);document.documentElement.dataset.theme=theme;},[theme]);
  const [records,setRecords]=useState<RecordItem[]>(()=>{try{return JSON.parse(localStorage.getItem('xz-records')||'[]')}catch{return[]}});
@@ -58,6 +61,7 @@ export default function App(){
  const go=(id:Tab)=>{setTab(id);window.scrollTo({top:0,behavior:'smooth'});};
  const heading=({home:'观己知心',divination:'探索指引',discover:'东方灵感',records:'心迹留存',profile:'个人空间'} as const)[tab];
  return <div className={`app-shell theme-${theme}`}>
+  {introVisible&&<div className={`intro-cover ${theme==='light'?'intro-day':'intro-night'} ${introFade?'intro-fade':''}`} aria-label="玄知 XUANZHI 欢迎封面"><div className="intro-cosmos"><i className="intro-ring ring-a"/><i className="intro-ring ring-b"/><i className="intro-ring ring-c"/><div className="intro-yinyang">☯</div><span className="intro-star star-a">✦</span><span className="intro-star star-b">✧</span><span className="intro-star star-c">✦</span></div><div className="intro-brand-mark">玄</div><div className="intro-wordmark">玄知<small>XUANZHI · 东方智慧与自我探索</small></div><div className="intro-slogan"><span>心有万象</span><b>静观自知</b><p>以东方智慧为引，探索内在的更多可能</p></div><div className="intro-bottom"><span>静心 · 观己 · 启知</span><i/><small>开启你的内在旅程</small></div></div>}
   <header className="topbar"><div className="brand"><span className="brand-mark">玄</span><span><b>玄知</b><small>XUANZHI</small></span></div><button className="icon-btn theme-toggle" type="button" aria-label={theme==='dark'?'切换白天模式':'切换夜间模式'} title={theme==='dark'?'白天模式':'夜间模式'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button></header>
   <main>
    {tab==='home'&&<section className="page">
