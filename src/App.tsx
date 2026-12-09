@@ -12,11 +12,39 @@ const passwordDigest=async(password:string,salt:string)=>{const enc=new TextEnco
 const randomSalt=()=>Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const readAccounts=():LocalAccount[]=>{try{return JSON.parse(localStorage.getItem(accountKey)||'[]')}catch{return[]}};
 const fortunes = [
-  ['宜整理','把散落的想法写下来，优先处理一件小事。','沟通','表达需求时多一点耐心，先倾听再回应。','木'],
-  ['宜探索','尝试一个新方法，让好奇心带你走出惯性。','创造','灵感适合记录，不必急着一次做到完美。','火'],
-  ['宜沉淀','给自己留白，复盘近期的节奏与收获。','关系','温和而清晰的边界，会让相处更舒服。','水'],
-  ['宜行动','把计划拆成今天可以完成的第一步。','成长','关注长期积累，不必和别人的进度比较。','土']
+  ['宜静心','心念澄明时，答案会慢慢浮现。今天不必急着证明自己，先听听内心真正的需要。','心境','给自己一段不被打扰的时间，整理思绪再做决定。','水'],
+  ['宜行动','微小的行动也能开启新的局面。把想法落在现实的一步，胜过反复等待完美时机。','行动','选一件最重要的小事，今天先完成它的第一步。','木'],
+  ['宜沟通','真诚表达是理解的起点。说出感受，也为他人的想法留一处空间。','关系','先倾听，再表达；清晰而温和的话语更容易抵达彼此。','火'],
+  ['宜沉淀','慢下来并非停滞，而是在为下一次出发积蓄力量。','成长','回顾近期的收获与不足，不用急着和别人比较。','土'],
+  ['宜探索','好奇心会带你看见熟悉生活里的新入口。','灵感','尝试一种不同的方法，允许过程不完美。','木'],
+  ['宜守心','外界声音纷繁，内心的方向值得被认真对待。','判断','分清哪些是事实、哪些是担忧，再决定如何回应。','水'],
+  ['宜珍惜','平凡日常中也藏着值得感恩的微光。','生活','留意一个被忽略的小美好，并把感谢说出口。','土'],
+  ['宜调整','计划可以变化，方向不必因此失去。','节奏','重新安排优先级，给重要的事情留出空间。','金'],
+  ['宜表达','你的想法值得被听见，也值得被认真打磨。','创造','把灵感记录下来，再用一个具体例子讲清它。','火'],
+  ['宜放下','不属于你的责任，不必一直背在肩上。','边界','温柔地说出自己的限度，也尊重他人的选择。','水'],
+  ['宜积累','看似普通的坚持，正在悄悄塑造未来。','事业','专注于可持续的努力，不追求一时的速成。','土'],
+  ['宜联结','一份善意可能让彼此的距离更近。','人际','主动问候一个重要的人，真诚交流无需复杂理由。','木'],
+  ['宜观察','先看清局势，再决定向哪里用力。','选择','收集必要信息，暂缓冲动判断，给思考留一点余地。','金'],
+  ['宜勇敢','新的可能往往始于一次小小的尝试。','突破','选择一个风险可控的挑战，迈出试探性的第一步。','火'],
+  ['宜休养','身心的状态也是前行的重要基础。','能量','安排片刻休息，照顾好睡眠、饮水与情绪。','水'],
+  ['宜专注','把心力放在当下，纷杂之事便会逐渐清晰。','效率','减少一项干扰，连续投入一段完整的时间。','金'],
+  ['宜包容','不同的视角，可能补足你尚未看见的部分。','关系','试着理解对方的处境，不急于给出结论。','土'],
+  ['宜更新','旧方法曾经有用，也可以在今天被重新调整。','学习','找一个新知识点，带着问题去阅读或实践。','木'],
+  ['宜自省','觉察不是责备，而是重新选择的开始。','内在','问问自己：这件事真正触动了我什么？','水'],
+  ['宜分享','经验在交流中生长，善意在分享中延续。','合作','把有用的信息或心得分享给需要的人。','火'],
+  ['宜平衡','进取与休息相辅相成，适度才更长久。','生活','检查今天的安排，给工作、关系与自己都留位置。','土'],
+  ['宜清晰','明确目标，才能辨认真正值得投入的方向。','规划','写下一件本周最重要的事，以及今天能做的动作。','金'],
+  ['宜等待','有些变化需要时间酝酿，不必强求立刻见效。','耐心','做好眼前可控之事，让结果在行动中慢慢显现。','水'],
+  ['宜欣赏','看见自己的进步，也看见他人的闪光。','自信','记录一项最近做得不错的事，给自己真实的肯定。','火'],
+  ['宜修复','关系与状态都可以从一次诚恳的调整开始。','和解','若有误会，先确认事实，再选择合适的时机沟通。','木'],
+  ['宜简化','减少不必要的复杂，心力才能回到真正重要处。','整理','清理一个空间、一项待办或一个反复消耗你的念头。','金'],
+  ['宜信任','信任不是盲目，而是在了解之后愿意尝试。','合作','明确彼此的期待与责任，让合作建立在沟通之上。','土'],
+  ['宜启程','每个阶段都有新的入口，过去不限制未来。','方向','带着已有经验开始新尝试，不必等到万事俱备。','木'],
+  ['宜温柔','对自己多一分善意，才能更从容地面对变化。','情绪','当感到疲惫时，先暂停自我批评，照顾当下的需要。','水'],
+  ['宜收获','回望走过的路，才能认出正在积累的成果。','感恩','总结今天完成的事，也记下一份值得珍惜的收获。','土'],
+  ['宜启思','问题不一定立刻有答案，但可以带来新的观察。','智慧','换一个角度重新提问，让思考打开更多可能。','金']
 ] as const;
+
 const today = new Date();
 const dateLabel = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(today);
 const nav: {id:Tab;label:string;Icon:typeof Sparkles}[] = [{id:'home',label:'首页',Icon:Sun},{id:'divination',label:'占卜',Icon:Compass},{id:'discover',label:'发现',Icon:BookOpen},{id:'records',label:'记录',Icon:ScrollText},{id:'profile',label:'我的',Icon:UserRound}];
@@ -53,7 +81,7 @@ export default function App(){
  const [localTopic,setLocalTopic]=useState('自我成长');
  const [localReading,setLocalReading]=useState('');
  const localInterpret=()=>{const q=localQuestion.trim();if(!q)return;const themes={自我成长:['成长与自我认识','把注意力从“我是否做得足够好”转向“我正在学习什么”。允许自己处于过程之中。','写下一个想改善的小习惯，并选择今天能完成的最小一步。'],爱情关系:['关系与情感沟通','关系中的答案往往藏在持续互动、尊重与边界里。先区分事实、感受和期待，再决定如何表达。','试着用“我感到……我希望……”表达需求，同时给对方回应空间。'],事业方向:['事业与行动选择','与其急着寻找唯一正确的道路，不如观察哪种选择更符合你的价值、能力和现实条件。','列出选择的收益、成本和可逆性，再做一个低风险的小实验。'],今日指引:['当下与节奏','今天适合先稳住节奏，再决定下一步。外部变化未必能立刻掌控，但注意力与行动可以逐步调整。','暂停几分钟，整理优先级，只推进最重要的一件事。']};const t=themes[localTopic as keyof typeof themes]||themes['自我成长'];const card=drawnCards.length&&revealed?drawnCards.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）').join('、'):'';const type=/要不要|该不该|是否|选择|决定|怎么办|如何|怎么/.test(q)?'选择与行动':/为什么|原因|总是|反复|困惑|担心|害怕/.test(q)?'情绪与原因':'现状与方向';const answer=/要不要|该不该|是否|选择|决定|怎么办|如何|怎么/.test(q)?'不必急着寻找一个绝对正确的答案。先比较每个选项与你的真实需求、现实成本和长期价值是否一致；如果风险可控，可以先做一个小规模尝试，再根据反馈调整。':/为什么|原因|总是|反复|困惑|担心|害怕/.test(q)?'先把事情本身、你的感受和你担心的结果分开看。反复出现的困扰可能提示某个需求没有被表达，或某个边界需要重新确认；它不意味着你做得不够好。':'先确认目前最在意的目标与阻碍。把注意力放回可观察的事实、自己的感受和能够掌握的行动，会比猜测未来更有帮助。';const result=['玄知 · 本地文化解读','主题：'+localTopic,'你的问题：'+q,'01 · 问题焦点','这次关注的是「'+type+'」。'+t[0]+'。','02 · 解读与回应',answer,t[1],'03 · 下一步建议',t[2],'可以试着写下：我希望发生什么、我能做什么、我需要什么支持。',...(card?['塔罗象征参考：'+card+'。牌面只作为思考角度，不决定你的现实答案。']:[]),'说明：应用内关键词与主题规则生成文化反思建议，不是在线 AI，也不能替代专业建议。'].join('\\n\\n');setLocalReading(result);saveRecord('本地文化解读 · '+localTopic,result);};
- const fortune=useMemo(()=>fortunes[(today.getDate()+today.getMonth())%fortunes.length],[ ]);
+ const dayOfYear = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()) - Date.UTC(today.getFullYear(),0,1)) / 86400000);\n const fortune=useMemo(()=>fortunes[dayOfYear % fortunes.length],[dayOfYear]);
  const persist=(items:RecordItem[])=>{setRecords(items);localStorage.setItem('xz-records',JSON.stringify(items));if(authSession?.email)localStorage.setItem('xz-records-'+authSession.email,JSON.stringify(items));};
  const saveRecord=(title:string,detail:string)=>persist([{id:Date.now(),title,detail,date:dateLabel},...records]);
  const startDraw=()=>{if(isDrawing)return;setIsDrawing(true);setDrawnCards([]);setRevealed(false);const count=spread==='three'?3:1;window.setTimeout(()=>{const pool=[...tarotDeck];const picked:Array<{card:TarotCard;reversed:boolean}>=[];for(let i=0;i<count;i++){const index=Math.floor(Math.random()*pool.length);const card=pool.splice(index,1)[0];picked.push({card,reversed:Math.random()<0.5});}setDrawnCards(picked);setIsDrawing(false);},1450);};
