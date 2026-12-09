@@ -100,7 +100,7 @@ export default function App(){
     <div className="section-head"><div><span className="eyebrow">CHOOSE YOUR PATH</span><h2>开始探索</h2></div><button className="text-btn" onClick={()=>go('divination')}>全部 <ChevronRight size={14}/></button></div>
     <div className="feature-grid">
      <button className="feature-card feature-bazi" onClick={()=>{setExpanded('bazi');go('divination')}}><span className="feature-icon">命</span><span className="feature-title">八字命盘</span><small>认识你的五行底色</small><ArrowUpRight size={16}/></button>
-     <button className="feature-card feature-tarot" onClick={()=>go('divination')}><span className="feature-icon">卜</span><span className="feature-title">塔罗占卜</span><small>让牌面映照当下</small><ArrowUpRight size={16}/></button>
+     <button className="feature-card feature-tarot" onClick={()=>{setExpanded('tarot');go('divination')}}><span className="feature-icon">卜</span><span className="feature-title">塔罗占卜</span><small>让牌面映照当下</small><ArrowUpRight size={16}/></button>
      <button className="feature-card feature-calendar" onClick={()=>go('discover')}><span className="feature-icon">节</span><span className="feature-title">节气与五行</span><small>感受自然流转</small><ArrowUpRight size={16}/></button>
      <button className="feature-card feature-insight" onClick={()=>{setExpanded('insight');go('divination')}}><span className="feature-icon">玄</span><span className="feature-title">文化解读</span><small>围绕你的问题 · 解读与建议</small><ArrowUpRight size={16}/></button>
     </div>
