@@ -328,43 +328,62 @@ function nextTarotFollowups(context:TarotContext,questionText:string):string[]{
 
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
- const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),action:spreadType==='three'?(i===0?'回看这段经历是否符合牌面提示。':i===1?'先处理眼下最关键的问题。':'留意现实中是否出现对应变化。'):(item.reversed?'先处理阻碍，不要急着推进。':'采取一个具体行动，观察对方或现实的回应。')}));
  const q=questionText.trim();
+ const labels=spreadType==='three'?['过去','现在','未来']:['直接指引'];
+ const details=cards.map((item,i)=>({
+  position:labels[i]||labels[0],
+  card:item.card,
+  reversed:item.reversed,
+  keywords:cardSignal(item.card,item.reversed),
+  meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),
+  action:spreadType==='three'?(i===0?'回看这段经历。':i===1?'先处理眼前的问题。':'留意机会是否出现。'):(item.reversed?'先避开冲动决定，处理眼前阻碍。':'主动迈出一步，把机会变成实际行动。')
+ }));
  const focus=spreadType==='three'?details[1]:details[0];
  const future=spreadType==='three'?details[2]:details[0];
- const past=spreadType==='three'?details[0]:null;
- const evidence=details.map((d,i)=>d.position+'是'+d.card.name+(d.reversed?'逆位':'正位')+'，提示'+d.meaning).join('；');
- let direct=q?'针对「'+q+'」：'+focus.meaning:'你没有填写具体问题，请补充问题后再抽牌。';
- if(spreadType==='three'&&q){
-  direct='针对「'+q+'」，当前倾向：'+focus.meaning+' 过去：'+past!.card.name+(past!.reversed?'逆位':'正位')+'；未来：'+future!.card.name+(future!.reversed?'逆位':'正位')+'。';
+ const answer=spreadType==='three'?future:focus;
+ const cardName=answer.card.name;
+ const positive=['太阳','世界','星星','魔术师','战车','力量','皇后','恋人','节制','审判','正义','权杖王牌','权杖三','权杖六','权杖八','圣杯王牌','圣杯二','圣杯六','圣杯九','圣杯十','星币王牌','星币三','星币六','星币九','星币十','星币国王','星币皇后'];
+ const difficult=['高塔','死神','恶魔','月亮','宝剑三','宝剑五','宝剑七','宝剑九','宝剑十','圣杯五','圣杯八'];
+ const moneyQuestion=/发财|财运|赚钱|挣钱|收入|财富|存款|生意|投资|钱/.test(q);
+ const contactQuestion=/联系|消息|回复|找我|主动|发信息|见面/.test(q);
+ const feelingQuestion=/喜欢|爱我|心意|在意|想我|感觉/.test(q);
+ const reconcileQuestion=/复合|挽回|回来|重新开始/.test(q);
+ const studyQuestion=/考试|考研|考证|成绩|通过|毕业|答辩/.test(q);
+ const careerQuestion=/工作|面试|升职|加薪|事业|offer|录用/.test(q);
+ const decisionQuestion=/该不该|要不要|值不值得|是否应该|选择|辞职|离职|跳槽/.test(q);
+ const reasonQuestion=/为什么|原因|怎么会|问题出在|矛盾|冲突/.test(q);
+ const isPositive=positive.includes(cardName);
+ const isDifficult=difficult.includes(cardName);
+ const direction=answer.reversed?(isPositive?'mixed':isDifficult?'mixed':'unclear'):(isPositive?'yes':isDifficult?'no':'unclear');
+ let verdict='';
+ if(!q) verdict='先写下你最想问的一件事，再抽牌，指引会更具体。';
+ else if(moneyQuestion){
+  if(direction==='yes') verdict='有发财机会！这张牌偏向财运打开，靠主动争取和把握机会，更容易看到进账。';
+  else if(direction==='no') verdict='这阵子先以守财为主，发财机会暂时不明显。别急着投钱，先稳住手里的钱。';
+  else verdict='有赚钱的空间，但还不是稳稳进账的时候。先找准机会、控制成本，再逐步加码。';
+ }else if(contactQuestion){
+  verdict=direction==='yes'?'有机会等到对方主动联系，留意近期实际行动。':direction==='no'?'短期内他主动联系的可能性偏低，别一直守着手机等。':'目前还看不准他会不会联系，先把主动权放回自己手里。';
+ }else if(feelingQuestion){
+  verdict=direction==='yes'?'牌面偏向对方对你有好感或在意，接下来要看他是否持续表达。':direction==='no'?'目前他的情感投入偏弱，别只凭零星关心认定喜欢。':'他的心意还不明朗，先观察行动，不急着替他下结论。';
+ }else if(reconcileQuestion){
+  verdict=direction==='yes'?'你们有复合机会，但前提是愿意解决当初分开的原因。':direction==='no'?'短期复合机会偏低，旧问题还没有真正过去。':'复合可能性暂时不明，关键看双方是否愿意重新沟通并改变。';
+ }else if(studyQuestion){
+  verdict=direction==='yes'?'这次有望取得好结果，继续把薄弱环节补扎实。':direction==='no'?'目前挑战不小，别松懈，优先补最容易失分的部分。':'结果还没定，最后表现取决于准备是否到位。';
+ }else if(careerQuestion){
+  verdict=direction==='yes'?'工作上有机会向前一步，主动争取更容易得到好消息。':direction==='no'?'眼前阻力比较明显，先稳住现状、补齐短板。':'工作发展暂时未明，先争取一次明确反馈。';
+ }else if(decisionQuestion){
+  verdict=direction==='yes'?'可以往前试，但先小步行动，别一次押上全部。':direction==='no'?'现在不建议急着决定，先把风险和代价弄清楚。':'先别急着选边，补齐关键信息再决定。';
+ }else if(reasonQuestion){
+  verdict='问题核心在于'+(cardName.startsWith('宝剑')?'沟通和判断':cardName.startsWith('圣杯')?'情绪与期待':cardName.startsWith('权杖')?'行动节奏':'现实条件')+'，先从这里着手。';
+ }else{
+  verdict=direction==='yes'?'整体倾向不错，这件事有机会朝你期待的方向发展。':direction==='no'?'目前阻碍较大，先处理现实问题，不要硬推。':'现在还不能下定论，先观察接下来的实际变化。';
  }
- const verdict=direct;
+ if(spreadType==='three'&&q){
+  const past=details[0],now=details[1],next=details[2];
+  verdict+=' 过去是'+past.card.name+(past.reversed?'逆位':'正位')+'，现在是'+now.card.name+(now.reversed?'逆位':'正位')+'，未来是'+next.card.name+(next.reversed?'逆位':'正位')+'。';
+ }
  const followups=nextTarotFollowups(context,q);
- const summary=spreadType==='three'?'过去看成因，现在看关键，未来看趋势。':'牌面只作参考，现实行动更重要。';
- return {contextName:tarotContextName(context),verdict,details,summary,followups};
- let direct='';
- const qType=/联系|消息|回复|找我|主动|发信息|见面/.test(q)?'contact':/喜欢|爱我|心意|在意|想我/.test(q)?'feeling':/复合|挽回|回来/.test(q)?'reconcile':/考试|考研|考证|成绩|通过|毕业|答辩/.test(q)?'study':/工作|面试|升职|加薪|事业|offer|录用/.test(q)?'career':/钱|收入|财务|投资|借款/.test(q)?'money':/为什么|原因|怎么会|问题出在|矛盾|冲突/.test(q)?'reason':/该不该|要不要|值不值得|是否应该|选择|辞职|离职|跳槽/.test(q)?'decision':'general';
- const answerCard=spreadType==='three'&&qType!=='reason'?future.card:focus.card;
- const answerReversed=spreadType==='three'&&qType!=='reason'?future.reversed:focus.reversed;
- const positive=['太阳','世界','星星','魔术师','战车','力量','皇后','恋人','节制','审判','正义','权杖王牌','权杖三','权杖六','权杖八','圣杯王牌','圣杯二','圣杯六','圣杯九','圣杯十','星币王牌','星币三','星币六','星币九','星币十'];
- const difficult=['高塔','死神','恶魔','月亮','宝剑三','宝剑五','宝剑七','宝剑九','宝剑十','圣杯三','圣杯五','圣杯八'];
- const direction=positive.includes(answerCard.name)?(answerReversed?'mixed':'yes'):difficult.includes(answerCard.name)?(answerReversed?'mixed':'no'):'unclear';
- const yesNo=direction==='yes'?'倾向会，有机会推进。':direction==='no'?'倾向暂时不会，阻碍比较明显。':direction==='mixed'?'有机会，但过程反复，暂时不能定论。':'目前信号不明确，还需要现实行动验证。';
- if(!q) direct='你还没有填写具体问题。';
- else if(qType==='reason') direct='核心原因：'+(focus.card.name.startsWith('宝剑')?'沟通与误解。':focus.card.name.startsWith('圣杯')?'情绪与期待落差。':focus.card.name.startsWith('权杖')?'行动节奏和执行力。':'现实条件与长期积累。');
- else if(qType==='decision') direct='建议：'+(direction==='yes'?'可以考虑推进，先小范围尝试。':direction==='no'?'暂缓决定，先处理明显风险。':'先补齐信息，再做决定。');
- else if(qType==='contact') direct='他会不会主动联系？'+yesNo;
- else if(qType==='feeling') direct='对方是否在意你？'+(direction==='yes'?'有在意或好感的可能，但要看持续行动。':direction==='no'?'目前投入意愿偏弱，不宜过度解读细节。':'心意不够明朗，暂时无法确认。');
- else if(qType==='reconcile') direct='你们还有复合机会吗？'+(direction==='yes'?'有机会，但需要解决分开时的问题。':direction==='no'?'短期机会偏低，旧问题尚未解决。':'目前看不出明确复合信号。');
- else if(qType==='study') direct='考试/学习结果：'+(direction==='yes'?'倾向有机会，继续巩固薄弱部分。':direction==='no'?'目前挑战较大，优先补最薄弱的知识点。':'结果未明，取决于准备是否扎实。');
- else if(qType==='career') direct='工作发展：'+(direction==='yes'?'倾向有机会，主动争取更有利。':direction==='no'?'当前阻力较大，先确认条件和岗位匹配。':'还需要实际反馈才能判断。');
- else if(qType==='money') direct='财务结果：'+(direction==='yes'?'有改善空间，但要控制成本。':direction==='no'?'风险偏高，不宜贸然投入。':'收益和风险都不明，先核算再决定。');
- else direct='针对你的问题，牌面倾向：'+yesNo;
- const conciseVerdict=spreadType==='three'?direct.split('\n\n把三张牌连起来看：')[0]:direct.split('\n\n这张牌给出的现实落点是：')[0];
- const verdict=conciseVerdict;
- const followups=nextTarotFollowups(context,q);
- const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌围绕你填写的问题作出回应；重点看上面的牌面依据与现实落点。';
+ const summary=spreadType==='three'?'过去看起因，现在看处境，未来看趋势。':'先看结论，再看这张牌给出的提醒。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
 }
 export default function App(){
