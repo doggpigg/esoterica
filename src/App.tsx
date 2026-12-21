@@ -229,19 +229,45 @@ function synthesizeThree(cards:Array<{card:TarotCard;reversed:boolean}>,context:
  const cardByCard='过去的'+p.card.name+(p.reversed?'逆位':'正位')+'：'+plainCardMeaning(p.card,p.reversed,context,0)+' 现在的'+c.card.name+(c.reversed?'逆位':'正位')+'：'+plainCardMeaning(c.card,c.reversed,context,1)+' 未来的'+f.card.name+(f.reversed?'逆位':'正位')+'：'+plainCardMeaning(f.card,f.reversed,context,2); return '牌序：'+names.join(' → ')+ '。'+cardByCard+' '+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
 }
 
+function relationshipVerdict(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext){
+ const first=cards[0], names=cards.map(x=>x.card.name+(x.reversed?'逆位':'正位')).join('、');
+ const card=first.card.name, rev=first.reversed, count=cards.filter(x=>x.reversed).length;
+ const contextLead=context==='reconcile'?'关于复合：':context==='feelings'?'关于对方的心意：':context==='contact'?'关于要不要联系：':'关于这段关系：';
+ const readings:Record<string,[string,string]>={
+  '恋人':['吸引和情感连接是这次牌面的重点，但真正的考验是双方是否愿意做出同等选择。别只确认彼此喜欢，还要确认想不想认真经营。','感情与选择出现了分岔：可能仍有牵挂，却未必对未来有相同期待。先问清楚彼此想要什么，不要用猜测代替答案。'],
+  '恶魔':['强烈吸引、依赖或不甘心可能混在一起。你们之间未必没有感觉，但要分清靠近是出于珍惜，还是害怕失去和习惯性拉扯。','这段互动容易被占有欲、反复试探或不健康的依赖牵着走。即使舍不得，也要先看它是否让你持续受伤。'],
+  '节制':['牌面更偏向缓慢修复，而不是突然升温。若双方愿意调整沟通方式，关系可以一点点回稳；别急着要求立刻给出承诺。','目前的节奏并不协调，一方想解决，一方可能还没准备好。先降低对抗，把能做到的小改变谈清楚。'],
+  '高塔':['某个被压着的问题已经不能再绕开。与其维持表面和气，不如正视这段关系里真正让人失望或不安的部分。','关系中的裂缝还在，暂时缓和不等于问题消失。先弄清事实和底线，再判断是否值得重建。'],
+  '星星':['仍有重新建立信任的空间，但它更像一个需要耐心照料的可能性，而不是马上兑现的结果。留意对方是否持续给出回应。','你可能仍抱着期待，却暂时没有得到足够回应。把希望留给未来，也把生活重心放回自己，不要独自维持想象中的关系。'],
+  '月亮':['现在的信息并不完整，暧昧、误会或不安容易放大。暂时不要替对方解释，也不要急着认定最坏结果，先核实发生了什么。','你可能被不确定感困住了。对方的真实态度需要通过直接沟通和持续行为确认，别让猜测消耗自己。'],
+  '太阳':['牌面呈现出坦诚和明朗的可能，适合把感受说清楚。若对方也愿意回应，关系会比现在更容易看见方向。','期待与现实之间可能有落差。别只记住开心的时刻，也看看对方是否愿意面对关系中不轻松的部分。'],
+  '隐者':['眼下更需要空间和独立思考。对方的安静不一定代表没有感情，但你也不必一直等；先想清楚自己能接受怎样的相处。','沉默已经让问题停滞。若双方都不愿开口，距离只会继续拉大；给彼此一个明确的沟通时间，比无限期冷处理更有用。'],
+  '正义':['这段关系需要一次公平、清楚的对话：谁做出了什么承诺，谁承担了什么责任，都应该说清楚。感情不能长期靠一个人迁就。','目前的付出和责任可能不对等。先看事实，不要因为在意对方就替对方承担所有解释。'],
+  '死神':['旧的相处模式已经不适合继续照搬。若还想走下去，必须改变导致你们走到这一步的具体问题；否则更像是结束一个循环。','你可能还在怀念过去的样子，但现在的关系已经发生变化。先接受现状，再决定是重建新的相处方式，还是好好告别。']
+ };
+ let core=readings[card]?.[rev?1:0];
+ if(!core){
+  const suit=card.slice(0,2), rank=card.slice(2);
+  const suitCore:Record<string,string>={
+   '圣杯':rev?'情绪有些收缩，可能有人把感受藏起来，或付出与回应不在同一水平。':'情感交流是重点，彼此有机会靠近；但要看温柔和关心能否落实到日常。',
+   '宝剑':rev?'沟通中可能有防备、误解或没有说出口的话，继续争辩未必能解决核心问题。':'这段关系需要把话说透。坦诚可能不轻松，却比反复揣测更能带来答案。',
+   '权杖':rev?'热情容易忽冷忽热，或有人想靠近却缺乏持续行动。别把一时冲动当成稳定投入。':'吸引力和行动意愿较突出，关系有升温的可能；下一步要看热情能否转化为持续安排。',
+   '星币':rev?'现实压力、时间分配或投入不均正在影响感情，光有好感还不足以支撑稳定关系。':'这段关系更看重实际经营。愿不愿意花时间、兑现约定，比说了多少好听的话更重要。'
+  };
+  core=(suitCore[suit]||'牌面提醒你观察关系中的真实互动，不要只凭一时情绪判断。')+(rank==='十'?' 尤其要留意长期累积的压力是否已经超出双方承受范围。':rank==='五'?' 眼下的失落或冲突需要被正面处理。':'');
+ }
+ const lens=context==='reconcile'?'复合不是回到从前，而是确认旧问题有没有改变。':context==='feelings'?'这不能直接证明对方心里怎么想，重点是对方有没有用行动表达。':context==='contact'?'如果要联系，目的应是开启一次清楚的对话，而不是用消息测试自己的重要性。':'判断关系是否值得继续，要看双方能否回应需求、尊重边界并承担责任。';
+ const spreadNote=cards.length===3?' 三张牌为「'+names+'」，结论还要结合过去、现在与未来的变化来看。':' 本次抽到「'+names+'」，它给出的不是对方内心的确定答案，而是当前关系值得留意的信号。';
+ const tone=count>=2?'目前阻力和未解决的问题偏多。':'牌面没有把路完全封住，但机会需要双方行动来支撑。';
+ return contextLead+core+' '+lens+' '+tone+spreadNote;
+}
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const reversedCount=cards.filter(x=>x.reversed).length;
  const love=['relationship','reconcile','feelings','contact'].includes(context);
  let verdict='';
- if(context==='reconcile'){
-  verdict=reversedCount>=2?'直说：现在不适合急着复合。牌面显示旧问题还在，至少有一方没有准备好用行动修复关系。你越急着追问，越容易回到之前的拉扯。先暂停主动挽回，观察对方是否会主动、持续地沟通。':'直说：不是完全没有复合机会，但目前不能只靠想念复合。你们需要把分手原因说清楚，并且双方都拿出改变。如果只有你一个人努力，这段关系很难真正修好。';
- }else if(context==='feelings'){
-  verdict='直说：塔罗不能替对方读心。牌面只能提示目前关系中的表现：'+(reversedCount>=2?'回应不够稳定，或有事情没有说清楚。不要把沉默自动理解成想念。':'仍有交流或靠近的空间，但是否认真，要看对方有没有主动联系、兑现承诺和安排见面。');
- }else if(context==='relationship'){
-  verdict=reversedCount>=2?'直说：这段关系目前不够稳定，问题不是靠多付出就能解决。先看双方是否愿意沟通、尊重边界并一起处理矛盾。':'直说：这段关系有继续发展的空间，但需要把期待说清楚。别只看暧昧和好听的话，要看对方是否持续投入。';
- }else if(context==='contact'){
-  verdict=reversedCount>=2?'直说：现在不建议连续发消息或追问。对方是否愿意联系你，要看对方接下来有没有实际回应；你不需要靠反复主动维持对话。':'直说：可以主动联系一次，内容简单具体，不翻旧账、不逼对方表态。发出后给对方时间回应，不要连续补发。';
+ if(love){
+  verdict=relationshipVerdict(cards,context);
  }else if(context==='career'||context==='study'){
   verdict=reversedCount>=2?'直说：目前成功条件还不够，主要任务是补准备、修正方法，而不是继续盲目加量。先列出最影响结果的一个短板，集中解决。':'直说：可以继续推进，当前更重要的是执行而不是等待。把目标拆成一周内能完成的任务，并检查实际成果。';
  }else if(context==='money'){
