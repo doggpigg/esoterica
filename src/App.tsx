@@ -130,6 +130,67 @@ function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,p
  const field=suitText[suit]||'当前处境';
  return reversed?field+'方面出现阻碍：'+core+'现在先别急着加码，找出卡住的具体原因。':field+'方面是这次的重点：'+core;
 }
+
+function applyCardToQuestion(card:TarotCard,reversed:boolean,context:TarotContext){
+ const n=card.name;
+ if(context==='reconcile') return reversed
+  ? '对应复合问题：目前即使重新联系，也容易再次碰到之前的矛盾。关键不是还有没有感情，而是导致分手的事情有没有改变。'
+  : '对应复合问题：关系有重新谈的空间，但这不等于对方已经决定回来。要看对方是否愿意谈分手原因，并提出具体改变。';
+ if(context==='feelings') return reversed
+  ? '对应对方心意：现阶段表现出来的态度可能犹豫、回避或前后不一。不要把偶尔的关心直接当成想认真发展。'
+  : '对应对方心意：牌面偏向有关注或好感的可能，但仅凭一张牌无法确认真实想法。请用对方主动程度和持续表现来验证。';
+ if(context==='relationship') return reversed
+  ? '对应你们的关系：目前相处中有一方可能觉得累、受限制，或不敢把真实想法说出来。继续假装没事，只会让问题累积。'
+  : '对应你们的关系：目前仍有经营空间，但不能只靠你一个人维持。关系是否变好，要看双方能否把话说开并落实承诺。';
+ if(context==='contact') return reversed
+  ? '对应联系这件事：对方暂时可能不愿意回应，或你们的沟通容易变成解释、争辩。此时频繁发消息不会自动换来答案。'
+  : '对应联系这件事：可以尝试一次自然、具体的沟通。重点是开启对话，而不是一条消息里要求对方解释所有问题。';
+ if(context==='career') return reversed
+  ? '对应工作发展：当前可能卡在资源不足、沟通不顺或目标反复变化。问题未必是能力不够，先确认评价标准和实际要求。'
+  : '对应工作发展：机会需要你主动争取并展示成果。把能力转化成作品、数据或明确方案，比单纯表达意愿更有说服力。';
+ if(context==='study') return reversed
+  ? '对应学习进度：可能存在计划过满、方法低效或注意力分散。继续熬时间不一定提高成绩，先找出最薄弱的一环。'
+  : '对应学习进度：适合把目标拆成可检查的任务。完成一轮练习、修改或复盘，能比泛泛地“努力一点”更快看到进步。';
+ if(context==='money') return reversed
+  ? '对应财务问题：要留意隐性成本、冲动消费或回报不确定的投入。账面看起来划算，不代表实际承担得起。'
+  : '对应财务问题：重点是长期可持续，而不是短期赚快钱。先比较成本、现金流和最坏情况，再决定是否投入。';
+ if(context==='choice') return reversed
+  ? '对应眼前选择：你可能还没掌握足够信息，或正被害怕失去某个选项的情绪牵着走。现在先补信息，不要仓促拍板。'
+  : '对应眼前选择：与其一直比较，不如做一个低成本的小测试。先验证最重要的假设，再决定是否投入更多。';
+ return reversed
+  ? '对应你提出的事情：目前有一个关键条件没有满足。先确认问题出在信息、沟通还是执行，不要把所有责任都揽到自己身上。'
+  : '对应你提出的事情：这件事有可以推动的部分。把目标说清楚，先完成一个能看到结果的小步骤，再决定后续安排。';
+}
+function actionForCard(card:TarotCard,reversed:boolean,context:TarotContext){
+ if(context==='reconcile') return reversed
+  ? '接下来：先停止连续主动联系，给彼此一点空间。把你们分开时反复争执的两三个原因写下来；只有对方愿意一起面对，才值得谈复合。'
+  : '接下来：如果你确实想复合，可以只发一次平和、明确的信息，表达愿意沟通，但不乞求、不逼答复。之后看对方是否主动接续对话。';
+ if(context==='feelings') return reversed
+  ? '接下来：不要试探、套话或反复查看对方动态。观察对方是否主动找你、是否愿意安排见面；没有持续行动，就先按没有明确意愿处理。'
+  : '接下来：给对方一个自然表达的机会，例如提出一次具体邀约。看对方是否接受、是否主动安排，而不是只听暧昧的话。';
+ if(context==='relationship') return reversed
+  ? '接下来：挑一件最影响相处的问题谈，不翻旧账，也不一次要求对方改变所有事。若对方拒绝沟通或持续越界，先保护自己的边界。'
+  : '接下来：明确说出你希望改善的一件事，并询问对方愿不愿意一起调整。约定一个双方都能做到的行动，再看是否兑现。';
+ if(context==='contact') return reversed
+  ? '接下来：暂时不要补发第二、第三条消息。给对方回应空间；如果一直没有回复，就把沉默当作目前不愿沟通的信号，不要无限期等候。'
+  : '接下来：发一条简短的信息，只谈一个具体话题。发出后先去做自己的事，不追问“为什么不回”，让对方用回应表明态度。';
+ if(context==='career') return reversed
+  ? '接下来：向负责人确认优先级、期限和交付标准，把模糊要求变成清单。先解决最影响结果的一项，不要同时铺开太多任务。'
+  : '接下来：整理一份能证明能力的成果，主动争取一次沟通或反馈。把下一步目标定到本周，并留下可展示的完成结果。';
+ if(context==='study') return reversed
+  ? '接下来：做一次小测或限时练习，找出失分/卡住最多的部分。接下来几天只集中补这一项，暂时删掉低优先级任务。'
+  : '接下来：安排一个具体学习时段，完成一组练习或一个章节，并在结束时检查正确率/完成度。用结果调整下一轮计划。';
+ if(context==='money') return reversed
+  ? '接下来：先暂停非必要支出和高风险投入，列出固定开销、欠款与可用余额。没有看清最坏损失前，不要追加资金。'
+  : '接下来：设定可承受的预算上限，比较至少两个方案的费用和风险。任何超出预算的决定，先隔一天再确认。';
+ if(context==='choice') return reversed
+  ? '接下来：把还没确认的关键信息列出来，先向相关的人核实。给自己设一个决定期限，避免因为犹豫一直停在原地。'
+  : '接下来：选一个可撤回、成本较低的方案先试行，设定检查日期。用真实反馈决定是否继续，不必一次决定全部未来。';
+ return reversed
+  ? '接下来：先暂停最让你焦虑的动作，找出一个能核实的事实或能解决的小问题。处理完再决定是否继续投入。'
+  : '接下来：今天就完成一个具体步骤，例如发出必要询问、整理资料或安排时间。完成后根据实际反馈调整，不要只在脑中反复推演。';
+}
+
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const reversedCount=cards.filter(x=>x.reversed).length;
@@ -153,7 +214,7 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
   verdict=reversedCount>=2?'直说：目前不适合急着推进。先解决眼前最具体的障碍，再决定下一步。':'直说：可以采取行动，不必一直等待。先做一件能验证方向的小事，再根据结果调整。';
  }
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),action:item.reversed?'现在先不要做：反复追问、冲动承诺或单方面承担。先核实情况，守住自己的底线。':'现在可以做：提出一个清楚、具体、可执行的要求，然后看现实中有没有回应。'}));
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:applyCardToQuestion(item.card,item.reversed,context),action:actionForCard(item.card,item.reversed,context)}));
  const followups=context==='reconcile'?['对方会不会主动联系我？','如果我不挽回，我们还会有交集吗？','我们分手的核心问题能不能解决？','我现在联系对方，应该说什么？']:context==='feelings'?['对方接下来会用行动靠近我吗？','对方为什么没有明确表达？','我应该继续等对方吗？']:context==='relationship'?['这段关系最大的问题是什么？','对方愿意为这段关系付出吗？','未来一个月关系会有什么变化？','我应该继续还是及时止损？']:context==='contact'?['我发消息后，对方可能怎么回应？','多久没有回应，我就该停止等待？','下一次沟通要避免说什么？']:context==='career'?['我目前最需要补上的能力是什么？','这份工作值得继续做下去吗？','未来一个月有机会出现吗？']:context==='study'?['我现在最影响成绩/进度的问题是什么？','怎样安排接下来的学习？','这次考试/项目应该重点准备什么？']:context==='money'?['我目前最大的财务风险是什么？','这笔支出现在有必要吗？','怎样做能让财务更稳定？']:['这件事最大的阻碍是什么？','我下一步应该先做哪件事？','如果我保持现状，一个月后会怎样？'];
  const summary=spreadType==='three'?'过去牌：事情为什么走到今天。现在牌：眼下最需要面对的问题。未来牌：如果双方都不改变，事情可能沿着什么方向发展。未来牌不是保证，现实行动会改变结果。':'单张牌不是对未来的保证，而是把你现在最需要面对的问题指出来。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
@@ -233,13 +294,13 @@ export default function App(){
        <div className="tarot-card-explanations"><h3>逐张看牌｜每张牌在回答什么</h3>{reading.details.map((item,index)=><article className="reading" key={item.card.id}>
         <span className="gold-label">{item.position} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3>
         <p className="card-keywords">关键词：{item.keywords}</p>
-        <p><b>这张牌的意思：</b>{item.meaning}</p>
-        <p><b>放在你的问题里：</b>{item.meaning}</p>
-        <p><b>你可以怎么做：</b>{item.action}</p>
+        <p><b>牌面释义：</b>{item.meaning}</p>
+        <p><b>结合你的问题：</b>{item.application}</p>
+        <p><b>行动建议：</b>{item.action}</p>
        </article>)}</div>
        {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>}
        <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
-       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
+       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning+' '+x.application+' '+x.action).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
       </div>})()}
       <button className="primary-btn" disabled={isDrawing} onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{isDrawing?'正在抽取…':drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
       <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
