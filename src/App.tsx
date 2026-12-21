@@ -74,7 +74,7 @@ function cardSignal(card:TarotCard,reversed:boolean){
  return source.split(/[、，,·]/).filter(Boolean).slice(0,3).join('、');
 }
 
-function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,position:number){
+function baseCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,position:number){
  const n=card.name;
  const isLove=['relationship','reconcile','feelings','contact'].includes(context);
  const subject=isLove?'这段关系':context==='career'?'这份工作/事业':context==='study'?'学习或考试':context==='money'?'这笔钱或财务安排':context==='choice'?'这个选择':'这件事';
@@ -130,6 +130,45 @@ function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,p
  const core=rankText[rank]||'这张牌提醒你检查目前的投入、回应和实际进展。';
  const field=suitText[suit]||'当前处境';
  return reversed?field+'方面出现阻碍：'+core+'现在先别急着加码，找出卡住的具体原因。':field+'方面是这次的重点：'+core;
+}
+
+
+function questionSpecificLine(card:TarotCard,reversed:boolean,context:TarotContext,questionText:string,index:number,spreadType:'single'|'three'){
+ const q=questionText.trim();
+ if(!q) return '';
+ const n=card.name;
+ const contact=/联系|消息|回复|找我|主动|发信息|见面/.test(q);
+ const feeling=/喜欢|爱我|心意|在意|想我|感觉|感情/.test(q);
+ const reconcile=/复合|挽回|回来|复合机会|重新开始/.test(q);
+ const reason=/为什么|原因|怎么会|问题出在|矛盾|冲突/.test(q);
+ const outcome=/结果|能不能|会不会|是否|能否|成功|通过|录取|考上/.test(q);
+ const decision=/该不该|要不要|值不值得|是否应该|选择|辞职|离职|跳槽/.test(q);
+ const timing=/什么时候|多久|近期|近期内|这个月|下个月|时间/.test(q);
+ const exam=/考试|考研|考证|成绩|通过|毕业|答辩/.test(q);
+ const career=/工作|面试|升职|加薪|事业|offer|录用/.test(q);
+ const money=/钱|收入|财务|投资|买|卖|支出|借款/.test(q);
+ const isLove=['relationship','reconcile','feelings','contact'].includes(context)||contact||feeling||reconcile;
+ const intent=contact?'对方是否会联系你':feeling?'对方对你的真实态度':reconcile?'这段关系是否有重新开始的条件':reason?'问题真正卡住的地方':exam?'考试或学习结果':career?'工作机会与发展':money?'金钱安排的实际结果':decision?'你现在面对的选择':timing?'事情推进的时间与节奏':outcome?'你询问的结果':'你提出的具体问题';
+ let signal='';
+ if(['战车','魔术师','权杖八','权杖骑士','权杖王牌','圣杯骑士'].includes(n)) signal=reversed?'牌面有行动受阻或热度不稳的意味，短期内不宜把一次动静当成确定结果。':'牌面偏向事情有机会被推动，关键在于是否出现连续、明确的行动，而不是一时冲动。';
+ else if(['隐者','倒吊人','宝剑四','星币四'].includes(n)) signal=reversed?'停滞正在变成消耗；如果一直没有新行动，就需要重新设定等待期限。':'这张牌更像暂停和观望，短期不容易立刻得到明确答复，先别逼迫事情马上定局。';
+ else if(['月亮','女祭司','圣杯七','宝剑七'].includes(n)) signal=reversed?'迷雾有机会散开，但仍要核实对方说法与实际行为是否一致。':'目前信息不完整，容易把希望或担心当成事实；现阶段不适合直接下定论。';
+ else if(['太阳','世界','审判','正义','宝剑王牌'].includes(n)) signal=reversed?'答案可能被拖延，或现实条件还没有完全对齐，先补齐关键环节。':'事情有机会走向明朗，适合把话说清、核对条件，并争取一个可验证的结果。';
+ else if(['高塔','死神','宝剑十','圣杯五'].includes(n)) signal=reversed?'表面缓和不代表根本问题消失，旧模式仍可能再次出现。':'这张牌强调转折或结束旧模式；即使结果不如期待，也需要先承认现实，再决定如何重建。';
+ else if(['恋人','圣杯二','圣杯十','圣杯六'].includes(n)) signal=reversed?'双方期待可能不一致，或情感连接不足以支撑实际承诺。':'牌面强调双方的感受与选择；是否能走下去，要看彼此是否愿意给出同等回应。';
+ else if(['皇帝','教皇','星币国王','星币十','星币三'].includes(n)) signal=reversed?'稳定性不足，承诺或计划可能缺少落实，先看责任有没有真正承担。':'这张牌看重长期投入和实际责任，结果要靠持续兑现，而不是口头保证。';
+ else if(n.startsWith('宝剑')) signal=reversed?'沟通容易被误解、焦虑或防备打断，先把事实和情绪分开。':'关键在信息、判断与沟通；把问题具体说清，比反复猜测更能推动结果。';
+ else if(n.startsWith('圣杯')) signal=reversed?'情绪可能盖过现实判断，先确认感受是否有稳定行动支撑。':'情绪和关系需求是核心，但要观察对方是否用行动回应，而不只停留在感受。';
+ else if(n.startsWith('权杖')) signal=reversed?'有热情却容易后劲不足，别只看开头的积极，要观察能否持续。':'进展取决于主动性和执行力，先迈出具体一步，再看反馈是否跟上。';
+ else signal=reversed?'现实条件或资源暂时不够稳，先检查成本、能力和可持续性。':'结果更依赖现实投入与持续积累，留意资源是否到位、计划能否落实。';
+ const stage=spreadType==='three'?(index===0?'放在过去位置，它解释的是这类情况如何形成，而不是预言现在一定如此。':index===1?'放在现在位置，它指出此刻最需要面对的关键，不要用期待代替眼前证据。':'放在未来位置，它提示接下来可能出现的趋势，重点观察现实行动是否印证。'):'';
+ const target=isLove?(contact?'联系这件事':feeling?'对方的态度':reconcile?'复合这件事':'你们的关系'):exam?'考试/学习':career?'工作发展':money?'财务安排':decision?'这个选择':intent;
+ return '针对你问的「'+q+'」，这张牌回应的是'+target+'：'+signal+(stage?' '+stage:'');
+}
+function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,position:number,questionText:string,spreadType:'single'|'three'){
+ const base=baseCardMeaning(card,reversed,context,position);
+ const tailored=questionSpecificLine(card,reversed,context,questionText,position,spreadType);
+ return tailored?base+' '+tailored:base;
 }
 
 function applyCardToQuestion(card:TarotCard,reversed:boolean,context:TarotContext){
@@ -309,7 +348,7 @@ function nextTarotFollowups(context:TarotContext,questionText:string):string[]{
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),action:spreadType==='three'?(i===0?'回看：这张牌对应的经历，是否真的发生过？':i===1?'当下：先处理这张牌指出的核心问题。':'观察：留意这张牌提示的变化是否出现。'):actionForCard(item.card,item.reversed,context)}));
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),action:spreadType==='three'?(i===0?'回看：这张牌对应的经历，是否真的发生过？':i===1?'当下：先处理这张牌指出的核心问题。':'观察：留意这张牌提示的变化是否出现。'):actionForCard(item.card,item.reversed,context)}));
  const q=questionText.trim();
  const focus=spreadType==='three'?details[1]:details[0];
  const future=spreadType==='three'?details[2]:details[0];
