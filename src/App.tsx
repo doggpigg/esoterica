@@ -347,58 +347,15 @@ function nextTarotFollowups(context:TarotContext,questionText:string):string[]{
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),action:spreadType==='three'?(i===0?'回看：这张牌对应的经历，是否真的发生过？':i===1?'当下：先处理这张牌指出的核心问题。':'观察：留意这张牌提示的变化是否出现。'):actionForCard(item.card,item.reversed,context)}));
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),action:spreadType==='three'?(i===0?'回看这段经历是否符合牌面提示。':i===1?'先处理眼下最关键的问题。':'留意现实中是否出现对应变化。'):(item.reversed?'先处理阻碍，不要急着推进。':'采取一个具体行动，观察对方或现实的回应。')}));
  const q=questionText.trim();
  const focus=spreadType==='three'?details[1]:details[0];
  const future=spreadType==='three'?details[2]:details[0];
  const past=spreadType==='three'?details[0]:null;
  const evidence=details.map((d,i)=>d.position+'是'+d.card.name+(d.reversed?'逆位':'正位')+'，提示'+d.meaning).join('；');
- let direct='';
- if(!q){
-  direct='你没有填写具体问题，因此这次只能围绕「'+tarotContextName(context)+'」解读。当前最值得留意的是：'+focus.meaning;
- }else if(context==='reconcile'){
-  direct=/对方.*(主动|联系)|会不会.*(回来|复合)|会复合吗/.test(q)
-   ?'你问的是对方是否会回来。牌面不能证明对方一定会主动复合；当前关键看对方是否愿意重新开启对话，并正面处理当初分开的原因。现在牌'+focus.card.name+(focus.reversed?'逆位':'正位')+'显示：'+focus.meaning
-   :/值不值得|该不该|要不要.*(挽回|复合)|我该/.test(q)
-   ?'你问的是自己还要不要挽回。判断重点不是舍不舍得，而是旧问题有没有修复条件。当前牌'+focus.card.name+'给出的提醒是：'+focus.meaning
-   :'你问的是复合与挽回。不能只用“还有没有感情”回答；这次牌面更指向：'+focus.meaning;
- }else if(context==='feelings'||context==='relationship'||context==='contact'){
-  direct=/会不会|能不能|是否会|主动|联系|回复|消息|找我/.test(q)
-   ?'你问的是对方会不会采取行动。牌面倾向为'+(focus.reversed?'目前行动力偏弱，回应可能迟疑或不连续。':'存在行动或沟通的空间，但不等于稳定承诺。')+'具体依据是'+focus.card.name+(focus.reversed?'逆位':'正位')+'：'+focus.meaning
-   :/喜欢|爱我|心意|在意|感觉|想法/.test(q)
-   ?'你问的是对方的真实心意。牌面只能呈现关系状态，不能读取对方内心；这张'+focus.card.name+'更像在提示：'+focus.meaning
-   :/为什么|原因|矛盾|问题|冲突/.test(q)
-   ?'你问的是问题出在哪里。当前牌'+focus.card.name+'把重点放在：'+focus.meaning
-   :'你问的是这段关系接下来如何发展。当前状态由'+focus.card.name+'呈现：'+focus.meaning;
- }else if(context==='career'){
-  direct=/面试|录取|offer|应聘/.test(q)
-   ?'你问的是面试或录用结果。牌面不能保证录取；当前更需要关注岗位匹配、表达和后续反馈。'+focus.card.name+'提示：'+focus.meaning
-   :/辞职|离职|跳槽|换工作/.test(q)
-   ?'你问的是是否离开现在的工作。不要只看一时情绪，先核对下一份工作的确定性、收入衔接和离职成本。'+focus.card.name+'提示：'+focus.meaning
-   :/升职|加薪|晋升/.test(q)
-   ?'你问的是升职或加薪。关键不只是努力，而是成果是否被看见、评价标准是否明确。'+focus.card.name+'提示：'+focus.meaning
-   :'你问的是事业进展。当前影响结果的核心更接近：'+focus.meaning;
- }else if(context==='study'){
-  direct=/考试|考过|通过|成绩|分数/.test(q)
-   ?'你问的是考试结果。牌面不能替代实际掌握程度；这次更该检查薄弱知识点、答题稳定性和剩余准备时间。'+focus.card.name+'提示：'+focus.meaning
-   :/论文|毕业|答辩|作品集|作业/.test(q)
-   ?'你问的是这项学习/毕业任务能否完成。真正决定进度的是要求是否明确、内容是否完成、反馈是否及时。'+focus.card.name+'提示：'+focus.meaning
-   :'你问的是学习进展。当前最影响你的环节是：'+focus.meaning;
- }else if(context==='money'){
-  direct=/投资|股票|基金|买入|卖出/.test(q)
-   ?'你问的是投资决策。塔罗不能预测市场涨跌，也不应作为买卖依据；先看风险承受力、估值、分散程度和最坏损失。'+focus.card.name+'提示：'+focus.meaning
-   :/借钱|贷款|欠款|还钱/.test(q)
-   ?'你问的是借贷或还款。优先核对利率、还款期限、现金流和违约成本。'+focus.card.name+'提示：'+focus.meaning
-   :'你问的是财务状况。当前需要面对的现实因素是：'+focus.meaning;
- }else if(context==='choice'){
-  direct='你问的是「'+q+'」。这不是简单的好或坏二选一：当前牌'+focus.card.name+(focus.reversed?'逆位':'正位')+'指出的关键条件是：'+focus.meaning;
- }else{
-  direct='你问的是「'+q+'」。由于问题涉及的具体情境还不够明确，我不会假装知道未提供的细节。就这张'+focus.card.name+(focus.reversed?'逆位':'正位')+'而言，牌面提示：'+focus.meaning;
- }
- if(spreadType==='three'){
-  direct+='\n\n把三张牌连起来看：过去的'+past!.card.name+(past!.reversed?'逆位':'正位')+'说明起点是「'+past!.meaning+'」；现在的'+focus.card.name+(focus.reversed?'逆位':'正位')+'指出眼下最需要处理的是「'+focus.meaning+'」；未来的'+future.card.name+(future.reversed?'逆位':'正位')+'提示下一阶段要留意「'+future.meaning+'」。所以这次不是简单地说会或不会，而是：先处理现在牌指出的条件，再观察未来牌所代表的变化是否真的发生。';
- }else{
-  direct+='\n\n这张牌给出的现实落点是：'+focus.action;
+ let direct=q?'针对「'+q+'」：'+focus.meaning:'你没有填写具体问题，请补充问题后再抽牌。';
+ if(spreadType==='three'&&q){
+  direct='针对「'+q+'」，当前倾向：'+focus.meaning+' 过去：'+past!.card.name+(past!.reversed?'逆位':'正位')+'；未来：'+future!.card.name+(future!.reversed?'逆位':'正位')+'。';
  }
  const conciseVerdict=spreadType==='three'?direct.split('\n\n把三张牌连起来看：')[0]:direct.split('\n\n这张牌给出的现实落点是：')[0];
  const verdict=conciseVerdict;
