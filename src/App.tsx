@@ -226,7 +226,7 @@ function synthesizeThree(cards:Array<{card:TarotCard;reversed:boolean}>,context:
  else if(context==='choice') story='过去的经历解释了你为什么难以决定；现在真正需要比较的是两个选项的成本、收益和风险；未来不必一次押上全部，可以先做一个低成本测试，用真实反馈缩小选择范围。';
  else story='过去的经历造成了现在的局面；当前牌指出最需要处理的核心问题；未来牌提醒你，如果继续原来的做法，事情可能沿着相似方向发展。改变结果的关键，是把眼下能控制的一件事落实，而不是等待牌面替你决定。';
  const pattern=tension?'三张牌的正逆位并不完全一致，说明事情不是单向发展：有些部分正在改善，另一些问题仍未解决。':'三张牌的正逆位倾向较一致，整件事的主线相对明确，但仍要以现实行动验证。';
- return '牌序：'+names.join(' → ')+ '。'+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
+ const cardByCard='过去的'+p.card.name+(p.reversed?'逆位':'正位')+'：'+plainCardMeaning(p.card,p.reversed,context,0)+' 现在的'+c.card.name+(c.reversed?'逆位':'正位')+'：'+plainCardMeaning(c.card,c.reversed,context,1)+' 未来的'+f.card.name+(f.reversed?'逆位':'正位')+'：'+plainCardMeaning(f.card,f.reversed,context,2); return '牌序：'+names.join(' → ')+ '。'+cardByCard+' '+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
 }
 
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
