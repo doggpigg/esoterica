@@ -308,27 +308,65 @@ function nextTarotFollowups(context:TarotContext,questionText:string):string[]{
 
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
- const reversedCount=cards.filter(x=>x.reversed).length;
- const love=['relationship','reconcile','feelings','contact'].includes(context);
- let verdict='';
- if(love){
-  verdict=relationshipVerdict(cards,context,questionText);
- }else if(context==='career'||context==='study'){
-  verdict=reversedCount>=2?'直说：目前成功条件还不够，主要任务是补准备、修正方法，而不是继续盲目加量。先列出最影响结果的一个短板，集中解决。':'直说：可以继续推进，当前更重要的是执行而不是等待。把目标拆成一周内能完成的任务，并检查实际成果。';
- }else if(context==='money'){
-  verdict=reversedCount>=2?'直说：现在先不要冲动投入或借钱。先核对成本、风险和最坏情况，保留足够的生活备用金。':'直说：可以考虑稳步积累，但不要把塔罗当成投资依据。先算清成本和承受能力，再做决定。';
- }else if(context==='choice'){
-  verdict='直说：不要继续空想。把两个选项的成本、收益和最坏结果写下来；优先尝试损失较小、还能调整的那个。';
- }else{
-  verdict=reversedCount>=2?'直说：目前不适合急着推进。先解决眼前最具体的障碍，再决定下一步。':'直说：可以采取行动，不必一直等待。先做一件能验证方向的小事，再根据结果调整。';
- }
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:spreadType==='three'?positionReading(item.card,item.reversed,context,i):applyCardToQuestion(item.card,item.reversed,context),action:spreadType==='three'?(i===0?'回看过去：写下这段经历中反复出现、却一直没有解决的一件事。':i===1?'处理当下：针对目前最明显的问题，进行一次具体沟通或完成一个实际步骤。':'观察后续：给自己设定一个观察期限，只根据对方/环境的持续行动判断是否继续投入。'):actionForCard(item.card,item.reversed,context)}));
- const followups=nextTarotFollowups(context,questionText);
- const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌不是对未来的保证，而是把你现在最需要面对的问题指出来。';
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:spreadType==='three'?positionReading(item.card,item.reversed,context,i):applyCardToQuestion(item.card,item.reversed,context),action:spreadType==='three'?(i===0?'回看过去：把这张牌对应的经历落实到一件真实发生过的事，不要只用“以前不顺”概括。':i===1?'处理当下：围绕现在这张牌指出的具体矛盾，找出一项可以核实或沟通的事实。':'观察后续：把未来牌当作需要留意的趋势，设定一个检查节点，再根据真实行动调整。'):actionForCard(item.card,item.reversed,context)}));
+ const q=questionText.trim();
+ const focus=spreadType==='three'?details[1]:details[0];
+ const future=spreadType==='three'?details[2]:details[0];
+ const past=spreadType==='three'?details[0]:null;
+ const evidence=details.map((d,i)=>d.position+'是'+d.card.name+(d.reversed?'逆位':'正位')+'，提示'+d.meaning).join('；');
+ let direct='';
+ if(!q){
+  direct='你没有填写具体问题，因此这次只能围绕「'+tarotContextName(context)+'」解读。当前最值得留意的是：'+focus.meaning;
+ }else if(context==='reconcile'){
+  direct=/对方.*(主动|联系)|会不会.*(回来|复合)|会复合吗/.test(q)
+   ?'你问的是对方是否会回来。牌面不能证明对方一定会主动复合；当前关键看对方是否愿意重新开启对话，并正面处理当初分开的原因。现在牌'+focus.card.name+(focus.reversed?'逆位':'正位')+'显示：'+focus.meaning
+   :/值不值得|该不该|要不要.*(挽回|复合)|我该/.test(q)
+   ?'你问的是自己还要不要挽回。判断重点不是舍不舍得，而是旧问题有没有修复条件。当前牌'+focus.card.name+'给出的提醒是：'+focus.meaning
+   :'你问的是复合与挽回。不能只用“还有没有感情”回答；这次牌面更指向：'+focus.meaning;
+ }else if(context==='feelings'||context==='relationship'||context==='contact'){
+  direct=/会不会|能不能|是否会|主动|联系|回复|消息|找我/.test(q)
+   ?'你问的是对方会不会采取行动。牌面倾向为'+(focus.reversed?'目前行动力偏弱，回应可能迟疑或不连续。':'存在行动或沟通的空间，但不等于稳定承诺。')+'具体依据是'+focus.card.name+(focus.reversed?'逆位':'正位')+'：'+focus.meaning
+   :/喜欢|爱我|心意|在意|感觉|想法/.test(q)
+   ?'你问的是对方的真实心意。牌面只能呈现关系状态，不能读取对方内心；这张'+focus.card.name+'更像在提示：'+focus.meaning
+   :/为什么|原因|矛盾|问题|冲突/.test(q)
+   ?'你问的是问题出在哪里。当前牌'+focus.card.name+'把重点放在：'+focus.meaning
+   :'你问的是这段关系接下来如何发展。当前状态由'+focus.card.name+'呈现：'+focus.meaning;
+ }else if(context==='career'){
+  direct=/面试|录取|offer|应聘/.test(q)
+   ?'你问的是面试或录用结果。牌面不能保证录取；当前更需要关注岗位匹配、表达和后续反馈。'+focus.card.name+'提示：'+focus.meaning
+   :/辞职|离职|跳槽|换工作/.test(q)
+   ?'你问的是是否离开现在的工作。不要只看一时情绪，先核对下一份工作的确定性、收入衔接和离职成本。'+focus.card.name+'提示：'+focus.meaning
+   :/升职|加薪|晋升/.test(q)
+   ?'你问的是升职或加薪。关键不只是努力，而是成果是否被看见、评价标准是否明确。'+focus.card.name+'提示：'+focus.meaning
+   :'你问的是事业进展。当前影响结果的核心更接近：'+focus.meaning;
+ }else if(context==='study'){
+  direct=/考试|考过|通过|成绩|分数/.test(q)
+   ?'你问的是考试结果。牌面不能替代实际掌握程度；这次更该检查薄弱知识点、答题稳定性和剩余准备时间。'+focus.card.name+'提示：'+focus.meaning
+   :/论文|毕业|答辩|作品集|作业/.test(q)
+   ?'你问的是这项学习/毕业任务能否完成。真正决定进度的是要求是否明确、内容是否完成、反馈是否及时。'+focus.card.name+'提示：'+focus.meaning
+   :'你问的是学习进展。当前最影响你的环节是：'+focus.meaning;
+ }else if(context==='money'){
+  direct=/投资|股票|基金|买入|卖出/.test(q)
+   ?'你问的是投资决策。塔罗不能预测市场涨跌，也不应作为买卖依据；先看风险承受力、估值、分散程度和最坏损失。'+focus.card.name+'提示：'+focus.meaning
+   :/借钱|贷款|欠款|还钱/.test(q)
+   ?'你问的是借贷或还款。优先核对利率、还款期限、现金流和违约成本。'+focus.card.name+'提示：'+focus.meaning
+   :'你问的是财务状况。当前需要面对的现实因素是：'+focus.meaning;
+ }else if(context==='choice'){
+  direct='你问的是「'+q+'」。这不是简单的好或坏二选一：当前牌'+focus.card.name+(focus.reversed?'逆位':'正位')+'指出的关键条件是：'+focus.meaning;
+ }else{
+  direct='你问的是「'+q+'」。由于问题涉及的具体情境还不够明确，我不会假装知道未提供的细节。就这张'+focus.card.name+(focus.reversed?'逆位':'正位')+'而言，牌面提示：'+focus.meaning;
+ }
+ if(spreadType==='three'){
+  direct+='\n\n把三张牌连起来看：过去的'+past!.card.name+(past!.reversed?'逆位':'正位')+'说明起点是「'+past!.meaning+'」；现在的'+focus.card.name+(focus.reversed?'逆位':'正位')+'指出眼下最需要处理的是「'+focus.meaning+'」；未来的'+future.card.name+(future.reversed?'逆位':'正位')+'提示下一阶段要留意「'+future.meaning+'」。所以这次不是简单地说会或不会，而是：先处理现在牌指出的条件，再观察未来牌所代表的变化是否真的发生。';
+ }else{
+  direct+='\n\n这张牌给出的现实落点是：'+focus.action;
+ }
+ const verdict=direct+'\n\n牌面依据：'+evidence+'\n\n提醒：塔罗是象征性反思工具，不能确认他人的真实想法，也不能保证考试、录用、投资或关系结果。请用现实中的信息和行动验证。';
+ const followups=nextTarotFollowups(context,q);
+ const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌围绕你填写的问题作出回应；重点看上面的牌面依据与现实落点。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
 }
-
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');
  const [introVisible,setIntroVisible]=useState(true);
