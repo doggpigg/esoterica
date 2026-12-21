@@ -362,7 +362,8 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
  }else{
   direct+='\n\n这张牌给出的现实落点是：'+focus.action;
  }
- const conciseVerdict=spreadType==='three'?direct.split('\n\n把三张牌连起来看：')[0]:direct.split('\n\n这张牌给出的现实落点是：')[0];\n const verdict=conciseVerdict;
+ const conciseVerdict=spreadType==='three'?direct.split('\n\n把三张牌连起来看：')[0]:direct.split('\n\n这张牌给出的现实落点是：')[0];
+ const verdict=conciseVerdict;
  const followups=nextTarotFollowups(context,q);
  const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌围绕你填写的问题作出回应；重点看上面的牌面依据与现实落点。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
