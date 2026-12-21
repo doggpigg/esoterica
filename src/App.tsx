@@ -237,7 +237,7 @@ export default function App(){
         <p><b>放在你的问题里：</b>{item.meaning}</p>
         <p><b>你可以怎么做：</b>{item.action}</p>
        </article>)}</div>
-       <section className="tarot-synthesis"><h3>把三张牌连起来看</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>
+       {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>}
        <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
        <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
       </div>})()}
