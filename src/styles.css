@@ -197,3 +197,16 @@ html[data-theme="light"] .tarot-art span{color:#98733b}
 .followup-list button span{font-size:11px;color:var(--accent,#b99a62);letter-spacing:.08em}
 .followup-list button svg{margin-left:auto;flex:none;opacity:.7}
 .followup-list button:hover{border-color:var(--accent,#b99a62);background:rgba(190,160,105,.08)}
+
+
+/* Tarot reading: concise editorial hierarchy */
+.tarot-card-explanations .reading{padding:15px 16px;margin:10px 0 13px}
+.reading-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading-orientation{font-size:10px;letter-spacing:.12em;color:var(--accent,#b99a62);border:1px solid var(--line,rgba(190,160,105,.24));border-radius:999px;padding:4px 9px}
+.tarot-card-explanations .reading h3{font-size:18px;margin:9px 0 3px}
+.tarot-card-explanations .reading h3 small{font-size:10px;font-weight:400;opacity:.58;margin-left:5px}
+.tarot-card-explanations .reading .card-keywords{font-size:10px;letter-spacing:.04em;margin:4px 0 9px;color:var(--accent,#b99a62)}
+.tarot-card-explanations .reading .reading-insight{font-size:12px;line-height:1.75;color:var(--text,#e8e2d7);margin:0 0 9px}
+.tarot-card-explanations .reading .reading-action{font-size:10px;line-height:1.65;color:var(--muted,#aaa);margin:0;padding-top:8px;border-top:1px solid var(--line,rgba(190,160,105,.14))}
+.tarot-card-explanations .reading .reading-action b{font-size:10px;margin-right:7px}
+.tarot-verdict .verdict-answer{font-size:14px;line-height:1.75;font-weight:550}
