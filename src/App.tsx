@@ -382,9 +382,8 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
  }else{
   verdict=direction==='yes'?'整体倾向不错，这件事有机会朝你期待的方向发展。':direction==='no'?'目前阻碍较大，先处理现实问题，不要硬推。':'现在还不能下定论，先观察接下来的实际变化。';
  }
- if(spreadType==='three'&&q){
-  const past=details[0],now=details[1],next=details[2];
-  verdict+=' 过去是'+past.card.name+(past.reversed?'逆位':'正位')+'，现在是'+now.card.name+(now.reversed?'逆位':'正位')+'，未来是'+next.card.name+(next.reversed?'逆位':'正位')+'。';
+ if(q&&['relationship','reconcile','feelings','contact'].includes(context)){
+  verdict=relationshipVerdict(cards,context,q);
  }
  const followups=nextTarotFollowups(context,q);
  const summary=spreadType==='three'?synthesizeThree(cards,context):'先看结论，再看这张牌给出的提醒。';
