@@ -231,25 +231,29 @@ function positionReading(card:TarotCard,reversed:boolean,context:TarotContext,in
   return (reversed?'如果目前的做法不变，类似的阻碍可能还会持续。':'如果你愿意采取具体行动，局面有机会向前推进。')+specifics+' 这不是注定发生的结果，而是当前趋势下值得提前准备的方向。牌面关键词：'+base;
 }
 function synthesizeThree(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext){
- const [p,c,f]=cards;
- const names=cards.map(x=>x.card.name+(x.reversed?'（逆位）':'（正位）'));
- const reversed=cards.filter(x=>x.reversed).length;
- const tension=p.reversed!==c.reversed||c.reversed!==f.reversed;
- const subject=context==='reconcile'?'复合':context==='feelings'?'对方的心意':context==='relationship'?'这段关系':context==='contact'?'重新联系':context==='career'?'工作发展':context==='study'?'学习或考试':context==='money'?'财务安排':context==='choice'?'眼前的选择':'这件事';
- let story='';
- if(context==='reconcile') story=reversed>=2?'这组三张牌的重点不是“还有没有感情”，而是旧问题是否真的结束。过去留下的矛盾仍在影响现在；如果现在依然只有你想把关系拉回来，对方却没有明确行动，短期复合就缺少现实基础。未来最需要验证的是：对方是否愿意主动谈分手原因，并提出具体改变。':'这组牌显示，复合并非完全没有空间，但不能把重新联系误认为关系已经修复。过去的相处问题需要被说开，现在双方要拿出实际态度；未来若能持续沟通、共同改变，才有重新开始的条件。若只有怀念，没有行动，关系仍会停在原地。';
- else if(context==='feelings') story='这组三张牌不能替对方读心，但能帮你看清互动变化：过去的相处经验影响了现在的表达方式；现在要看对方是否稳定回应，而不是偶尔热情；未来请用持续主动、兑现约定和愿意明确关系这三项行为判断，不要只凭一句话下结论。';
- else if(context==='relationship') story=reversed>=2?'关系目前的难点在于旧问题没有被真正处理。过去形成的相处习惯延续到现在，导致一方可能越来越累，另一方却没有意识到严重性。若未来仍然回避沟通、只在争吵后短暂和好，同样的问题还会回来。要改变走向，必须把一个具体矛盾谈清楚，并确认双方愿意怎么做。':'这段关系经历过磨合，但现在仍有调整空间。过去的经验让你们知道彼此在意什么；当下需要把期待和边界讲明白；未来能否稳定，取决于双方是否持续兑现承诺，而不是只在气氛好的时候表现亲密。';
- else if(context==='contact') story='三张牌呈现的是沟通从过去到未来的变化。过去的误会或互动方式可能让对话变得谨慎；现在先判断对方是否愿意回应；未来即使重新联系，也建议从一个具体、轻量的话题开始。一次回复只代表愿意沟通，不等于所有问题都解决。';
- else if(context==='career') story='这组三张牌更像一条工作进展线：过去的经验和准备决定了你现在的起点；当前的任务是找出最影响结果的能力或资源短板；未来的机会要靠可展示的成果承接。若只焦虑结果、不补齐短板，进度很难明显变化。';
- else if(context==='study') story='这组三张牌把学习过程分成了原因、现状和下一步。过去的学习方法造成了现在的基础差异；目前最重要的是找出反复出错的知识点；未来若能针对错误练习并复盘，成绩或完成度才有机会提升。只增加时长、不调整方法，效果可能有限。';
- else if(context==='money') story='这组三张牌提醒你把过去的收支习惯、当前的现金流和接下来的风险连起来看。不要只看可能得到多少，也要看必须支出多少、最坏会损失多少。未来做决定前先核对数字和条件，不要把希望当成确定收入。';
- else if(context==='choice') story='过去的经历解释了你为什么难以决定；现在真正需要比较的是两个选项的成本、收益和风险；未来不必一次押上全部，可以先做一个低成本测试，用真实反馈缩小选择范围。';
- else story='过去的经历造成了现在的局面；当前牌指出最需要处理的核心问题；未来牌提醒你，如果继续原来的做法，事情可能沿着相似方向发展。改变结果的关键，是把眼下能控制的一件事落实，而不是等待牌面替你决定。';
- const pattern=tension?'三张牌的正逆位并不完全一致，说明事情不是单向发展：有些部分正在改善，另一些问题仍未解决。':'三张牌的正逆位倾向较一致，整件事的主线相对明确，但仍要以现实行动验证。';
- const cardByCard='过去的'+p.card.name+(p.reversed?'逆位':'正位')+'：'+plainCardMeaning(p.card,p.reversed,context,0)+' 现在的'+c.card.name+(c.reversed?'逆位':'正位')+'：'+plainCardMeaning(c.card,c.reversed,context,1)+' 未来的'+f.card.name+(f.reversed?'逆位':'正位')+'：'+plainCardMeaning(f.card,f.reversed,context,2); return '牌序：'+names.join(' → ')+ '。'+cardByCard+' '+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
+ const [past,now,future]=cards;
+ const describe=(item:{card:TarotCard;reversed:boolean},index:number)=>{
+  const stage=['过去','现在','未来'][index];
+  const state=item.reversed?'逆位':'正位';
+  const reason=plainCardMeaning(item.card,item.reversed,context,index);
+  return stage+'的'+item.card.name+'（'+state+'）：'+reason;
+ };
+ const pastLine=describe(past,0);
+ const nowLine=describe(now,1);
+ const futureLine=describe(future,2);
+ const futureMeaning=plainCardMeaning(future.card,future.reversed,context,2);
+ const futureAction=actionForCard(future.card,future.reversed,context);
+ const reversedCount=cards.filter(x=>x.reversed).length;
+ const subject=context==='reconcile'?'复合':context==='feelings'?'对方的心意':context==='relationship'?'这段关系':context==='contact'?'对方是否联系':context==='career'?'工作发展':context==='study'?'考试或学习':context==='money'?'财运与收入':context==='choice'?'眼前的选择':'这件事';
+ const trend=future.reversed
+  ? '未来牌是逆位，表示短期推进会遇到阻力；如果照旧处理，结果不容易自然变好。'
+  : '未来牌是正位，表示存在推进空间，但机会需要通过实际行动落实。';
+ const pattern=reversedCount===3?'三张全部逆位，整组牌都在提醒你先处理阻碍，不适合急着求结果。'
+  :reversedCount===0?'三张全部正位，事情的推进条件相对顺畅，重点是把已有优势落实。'
+  :reversedCount>=2?'逆位牌较多，当前阻力大于助力，先解决反复出现的问题，再谈下一步。'
+  :'正逆位交错，说明事情有机会也有卡点，不能只看其中一张牌。';
+ return pastLine+'\n'+nowLine+'\n'+futureLine+'\n综合来看，'+subject+'的关键是：'+futureMeaning+' '+trend+' '+pattern+'\n行动建议：'+futureAction;
 }
-
 function relationshipVerdict(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext,questionText:string){
  const q=questionText.trim();
  const names=cards.map(x=>x.card.name+(x.reversed?'逆位':'正位'));
@@ -335,8 +339,8 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
   card:item.card,
   reversed:item.reversed,
   keywords:cardSignal(item.card,item.reversed),
-  meaning:plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),
-  action:spreadType==='three'?(i===0?'回看这段经历。':i===1?'先处理眼前的问题。':'留意机会是否出现。'):(item.reversed?'先避开冲动决定，处理眼前阻碍。':'主动迈出一步，把机会变成实际行动。')
+  meaning:spreadType==='three'?positionReading(item.card,item.reversed,context,i):plainCardMeaning(item.card,item.reversed,context,i,questionText,spreadType),
+  action:actionForCard(item.card,item.reversed,context)
  }));
  const focus=spreadType==='three'?details[1]:details[0];
  const future=spreadType==='three'?details[2]:details[0];
@@ -383,7 +387,7 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
   verdict+=' 过去是'+past.card.name+(past.reversed?'逆位':'正位')+'，现在是'+now.card.name+(now.reversed?'逆位':'正位')+'，未来是'+next.card.name+(next.reversed?'逆位':'正位')+'。';
  }
  const followups=nextTarotFollowups(context,q);
- const summary=spreadType==='three'?'过去看起因，现在看处境，未来看趋势。':'先看结论，再看这张牌给出的提醒。';
+ const summary=spreadType==='three'?synthesizeThree(cards,context):'先看结论，再看这张牌给出的提醒。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
 }
 export default function App(){
@@ -464,7 +468,7 @@ export default function App(){
         <p className="reading-insight">{item.meaning}</p>
         <p className="reading-action"><b>行动提示</b>{item.action}</p>
        </article>)}</div>
-       {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>}
+       {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p></section>}
        <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
        <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning+'  '+x.action).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
       </div>})()}
