@@ -460,16 +460,9 @@ export default function App(){
       </div>
       {drawnCards.length>0&&revealed&&(()=>{const reading=buildTarotReading(drawnCards,spread,topic,question);return <div className="tarot-readings">
        <section className="tarot-verdict"><span className="gold-label">玄知 · 本次解读结论</span><h3>{reading.contextName}｜先看结论</h3><p className="verdict-question">{question.trim()||'本次没有填写具体问题，以下结合所选主题解读。'}</p><p className="verdict-answer">{reading.verdict}</p><small>以下内容依据本次抽到的牌面与正逆位展开，供你梳理现实情况。</small></section>
-       <div className="tarot-card-explanations"><h3>逐张看牌｜牌面如何回应</h3>{reading.details.map((item,index)=><article className="reading" key={item.card.id}>
-        <div className="reading-card-head"><span className="gold-label">{item.position}</span><span className="reading-orientation">{item.reversed?'逆位':'正位'}</span></div>
-        <h3>{item.card.name} <small>{item.card.english}</small></h3>
-        <p className="card-keywords">{item.keywords}</p>
-        <p className="reading-insight">{item.meaning}</p>
-        <p className="reading-action"><b>行动提示</b>{item.action}</p>
-       </article>)}</div>
        {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p></section>}
        <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
-       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning+'  '+x.action).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
+       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+(spread==='three'?'\\n'+reading.summary:'')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
       </div>})()}
       <button className="primary-btn" disabled={isDrawing} onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{isDrawing?'正在抽取…':drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
       <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
