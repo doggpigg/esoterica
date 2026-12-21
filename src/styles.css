@@ -184,7 +184,7 @@ html[data-theme="light"] .tarot-art span{color:#98733b}
 .tarot-verdict,.tarot-synthesis,.tarot-followups{margin:18px 0;padding:18px;border:1px solid var(--line,rgba(190,160,105,.24));border-radius:18px;background:var(--panel-soft,rgba(255,255,255,.045))}
 .tarot-verdict h3,.tarot-synthesis h3,.tarot-followups h3,.tarot-card-explanations>h3{margin:8px 0 12px;font-size:17px}
 .tarot-verdict .verdict-question{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(190,160,105,.10);font-weight:600}
-.tarot-verdict .verdict-answer{font-size:15px;line-height:1.9;font-weight:600;margin:12px 0}
+.tarot-verdict .verdict-answer{font-size:15px;line-height:1.9;font-weight:600;margin:12px 0}.tarot-verdict .verdict-answer .verdict-lead{display:block;font-size:22px;line-height:1.55;font-weight:800;letter-spacing:.02em;margin-bottom:7px}
 .tarot-verdict>small{display:block;line-height:1.7;opacity:.72}
 .tarot-card-explanations .reading{margin:12px 0;padding:16px;border-radius:15px;background:var(--panel-soft,rgba(255,255,255,.035));border:1px solid var(--line,rgba(190,160,105,.18))}
 .tarot-card-explanations .reading h3{margin:8px 0}
