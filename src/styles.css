@@ -210,3 +210,38 @@ html[data-theme="light"] .tarot-art span{color:#98733b}
 .tarot-card-explanations .reading .reading-action{font-size:10px;line-height:1.65;color:var(--muted,#aaa);margin:0;padding-top:8px;border-top:1px solid var(--line,rgba(190,160,105,.14))}
 .tarot-card-explanations .reading .reading-action b{font-size:10px;margin-right:7px}
 .tarot-verdict .verdict-answer{font-size:14px;line-height:1.75;font-weight:550}
+
+
+/* Tarot reading text contrast: readable in both themes */
+.tarot-card-explanations .reading p,
+.tarot-card-explanations .reading .reading-insight,
+.tarot-card-explanations .reading .reading-action{
+  color:#e0dbd2 !important;
+  opacity:1 !important;
+}
+.tarot-card-explanations .reading .card-keywords,
+.tarot-card-explanations .reading .reading-action b{
+  color:#d8b979 !important;
+  opacity:1 !important;
+}
+.tarot-card-explanations .reading .reading-orientation,
+.tarot-card-explanations .reading h3 small{
+  color:#c7beb0 !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] .tarot-card-explanations .reading p,
+html[data-theme="light"] .tarot-card-explanations .reading .reading-insight,
+html[data-theme="light"] .tarot-card-explanations .reading .reading-action{
+  color:#40382f !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] .tarot-card-explanations .reading .card-keywords,
+html[data-theme="light"] .tarot-card-explanations .reading .reading-action b{
+  color:#805d27 !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] .tarot-card-explanations .reading .reading-orientation,
+html[data-theme="light"] .tarot-card-explanations .reading h3 small{
+  color:#665b4d !important;
+  opacity:1 !important;
+}
