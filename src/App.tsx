@@ -309,7 +309,7 @@ function nextTarotFollowups(context:TarotContext,questionText:string):string[]{
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:spreadType==='three'?positionReading(item.card,item.reversed,context,i):applyCardToQuestion(item.card,item.reversed,context),action:spreadType==='three'?(i===0?'回看过去：把这张牌对应的经历落实到一件真实发生过的事，不要只用“以前不顺”概括。':i===1?'处理当下：围绕现在这张牌指出的具体矛盾，找出一项可以核实或沟通的事实。':'观察后续：把未来牌当作需要留意的趋势，设定一个检查节点，再根据真实行动调整。'):actionForCard(item.card,item.reversed,context)}));
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),action:spreadType==='three'?(i===0?'回看：这张牌对应的经历，是否真的发生过？':i===1?'当下：先处理这张牌指出的核心问题。':'观察：留意这张牌提示的变化是否出现。'):actionForCard(item.card,item.reversed,context)}));
  const q=questionText.trim();
  const focus=spreadType==='three'?details[1]:details[0];
  const future=spreadType==='three'?details[2]:details[0];
@@ -362,7 +362,7 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
  }else{
   direct+='\n\n这张牌给出的现实落点是：'+focus.action;
  }
- const verdict=direct+'\n\n牌面依据：'+evidence+'\n\n提醒：塔罗是象征性反思工具，不能确认他人的真实想法，也不能保证考试、录用、投资或关系结果。请用现实中的信息和行动验证。';
+ const conciseVerdict=spreadType==='three'?direct.split('\n\n把三张牌连起来看：')[0]:direct.split('\n\n这张牌给出的现实落点是：')[0];\n const verdict=conciseVerdict;
  const followups=nextTarotFollowups(context,q);
  const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌围绕你填写的问题作出回应；重点看上面的牌面依据与现实落点。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
@@ -438,12 +438,12 @@ export default function App(){
       </div>
       {drawnCards.length>0&&revealed&&(()=>{const reading=buildTarotReading(drawnCards,spread,topic,question);return <div className="tarot-readings">
        <section className="tarot-verdict"><span className="gold-label">玄知 · 本次解读结论</span><h3>{reading.contextName}｜先看结论</h3><p className="verdict-question">{question.trim()||'本次没有填写具体问题，以下结合所选主题解读。'}</p><p className="verdict-answer">{reading.verdict}</p><small>以下内容依据本次抽到的牌面与正逆位展开，供你梳理现实情况。</small></section>
-       <div className="tarot-card-explanations"><h3>逐张看牌｜每张牌在回答什么</h3>{reading.details.map((item,index)=><article className="reading" key={item.card.id}>
-        <span className="gold-label">{item.position} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3>
-        <p className="card-keywords">关键词：{item.keywords}</p>
-        <p><b>牌面释义：</b>{item.meaning}</p>
-        <p><b>结合你的问题：</b>{item.application}</p>
-        <p><b>行动建议：</b>{item.action}</p>
+       <div className="tarot-card-explanations"><h3>逐张看牌｜牌面如何回应</h3>{reading.details.map((item,index)=><article className="reading" key={item.card.id}>
+        <div className="reading-card-head"><span className="gold-label">{item.position}</span><span className="reading-orientation">{item.reversed?'逆位':'正位'}</span></div>
+        <h3>{item.card.name} <small>{item.card.english}</small></h3>
+        <p className="card-keywords">{item.keywords}</p>
+        <p className="reading-insight">{item.meaning}</p>
+        <p className="reading-action"><b>行动提示</b>{item.action}</p>
        </article>)}</div>
        {spread==='three'&&<section className="tarot-synthesis"><h3>三张牌综合解读</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>}
        <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
