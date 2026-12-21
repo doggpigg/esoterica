@@ -49,6 +49,87 @@ const today = new Date();
 const dateLabel = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(today);
 const nav: {id:Tab;label:string;Icon:typeof Sparkles}[] = [{id:'home',label:'首页',Icon:Sun},{id:'divination',label:'占卜',Icon:Compass},{id:'discover',label:'发现',Icon:BookOpen},{id:'records',label:'记录',Icon:ScrollText},{id:'profile',label:'我的',Icon:UserRound}];
 
+
+type TarotContext = 'relationship'|'reconcile'|'feelings'|'contact'|'career'|'money'|'study'|'choice'|'general';
+function getTarotContext(q:string,topic:string):TarotContext {
+ const v=q.toLowerCase();
+ if(/复合|复合吗|挽回|前任|和好|分手/.test(v)) return 'reconcile';
+ if(/喜欢我|爱我|感情|恋爱|关系|对象|伴侣|暧昧|第三者/.test(v)) return 'relationship';
+ if(/想法|感觉|心意|怎么看我|在想什么/.test(v)) return 'feelings';
+ if(/联系|消息|找我|主动|见面|回复/.test(v)) return 'contact';
+ if(/工作|事业|职场|面试|升职|同事|创业/.test(v)) return 'career';
+ if(/钱|财运|收入|投资|消费|财富/.test(v)) return 'money';
+ if(/考试|学习|学业|论文|作品集|毕业/.test(v)) return 'study';
+ if(/选择|要不要|该不该|是否|怎么办|怎么做|决定|去还是留/.test(v)) return 'choice';
+ if(topic==='爱情关系') return 'relationship';
+ if(topic==='事业方向') return 'career';
+ return 'general';
+}
+function tarotContextName(c:TarotContext){
+ return ({relationship:'感情关系',reconcile:'复合与挽回',feelings:'对方的想法与感受',contact:'联系与沟通',career:'事业与工作',money:'金钱与现实资源',study:'学习与成长',choice:'选择与行动',general:'你当前关注的事情'} as const)[c];
+}
+function cardSignal(card:TarotCard,reversed:boolean){
+ const source=reversed?card.reversed:card.upright;
+ return source.split(/[、，,·]/).filter(Boolean).slice(0,3).join('、');
+}
+function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
+ const q=questionText.trim();
+ const context=getTarotContext(q,topicName);
+ const labels=spreadType==='three'?['过去：这件事的背景','现在：眼下真正的状态','未来：照此发展可能出现的趋势']:['核心提示：这张牌给出的回答'];
+ const positiveWords=/太阳|星星|恋人|圣杯|世界|力量|节制|皇后|皇帝|魔术师|权杖|星币|圣杯/.test(cards.map(x=>x.card.name).join(''));
+ const reversedCount=cards.filter(x=>x.reversed).length;
+ let verdict='';
+ if(context==='reconcile'){
+  verdict=reversedCount>=2?'牌面更偏向：短期内复合条件还不成熟。即使仍有感情，旧问题和不稳定状态也没有真正处理好；现在急着挽回，容易再次陷入拉扯。':'牌面显示：关系并非完全没有修复空间，但复合不能只靠想念。关键在于双方是否愿意正视分开原因，并用持续行动改变相处方式。';
+ }else if(context==='relationship'||context==='feelings'){
+  verdict=reversedCount>=2?'牌面更偏向：这段关系目前存在明显的不对等或信息不清。不要只凭猜测判断对方心意，先看对方是否有稳定、尊重且具体的行动。':'牌面更偏向：关系仍有值得观察的连接，但它能否发展，取决于双方是否愿意表达真实需求并作出回应。不要把单方面的期待当成对方的承诺。';
+ }else if(context==='contact'){
+  verdict=reversedCount>=2?'牌面提示：现在不适合连续追问或反复试探。对方是否愿意沟通，需要由对方的实际回应来证明。':'牌面提示：沟通存在打开的空间，但建议选择轻松、明确、不施压的方式表达一次，然后给对方回应的余地。';
+ }else if(context==='career'||context==='study'){
+  verdict=reversedCount>=2?'牌面提示：当前阻力主要来自准备不足、节奏失衡或目标不够清楚。先补齐短板，再决定是否加速推进。':'牌面整体支持你把计划落到行动上。机会需要准备和持续投入来承接，先完成一个可检查的小目标，比空等结果更有效。';
+ }else if(context==='money'){
+  verdict=reversedCount>=2?'牌面提醒：近期应优先控制风险与支出，不宜因为焦虑或期待而仓促做财务决定。':'牌面提示：可以关注现实中的积累机会，但收益仍取决于信息、成本和执行。先算清风险，再决定投入。';
+ }else if(context==='choice'){
+  verdict='牌面没有要求你立刻押注某一个答案。更值得做的是比较两个选项的现实成本、长期收益和可逆程度，先选择风险可控、能带来真实信息的一步。';
+ }else{
+  verdict=reversedCount>=2?'这组牌更像是在提醒你：目前有些环节尚未理顺，先处理现实阻碍，不要急着把希望或担忧当成结论。':'这组牌显示事情仍有可以推动的空间。重点不是等待一个注定的结果，而是看清当下条件，并把有利因素转化成具体行动。';
+ }
+ const details=cards.map((item,i)=>{
+  const {card,reversed}=item;
+  const position=spreadType==='three'?labels[i]:labels[0];
+  const domain=context==='reconcile'?'复合这件事':context==='relationship'?'你们的关系':context==='feelings'?'对方的态度':context==='contact'?'下一次沟通':context==='career'?'工作发展':context==='money'?'金钱安排':context==='study'?'学习目标':context==='choice'?'眼前的选择':'你提出的事情';
+  const meaning=reversed?card.reversedMeaning:card.uprightMeaning;
+  const action=reversed
+   ?'现实建议：先暂停让你反复消耗的做法，确认问题是否有事实依据，再决定下一步。'
+   :'现实建议：把这张牌所提示的优势落实成一个小行动，并观察现实反馈，不要只停留在想象。';
+  const tailored=context==='reconcile'
+   ?(card.name==='星星'?'它说明修复关系需要时间与耐心，但希望不等于保证复合。':card.name==='宝剑九'?'它对应反复回想、担心失去或睡前焦虑；这些感受是真实的，却不能证明对方也在等待复合。':card.name==='权杖王后'?'它提醒你把自信和生活主动权拿回来，不要为了挽回而降低自己的边界。':'放在复合问题里，它提示你检查：分开时的核心矛盾是否解决，双方是否都愿意改变。')
+   :context==='relationship'||context==='feelings'
+   ?'放在感情问题里，它描述的是关系互动的状态，不等于替对方读心。请把牌面提示与对方真实说过的话、持续做过的事对照。'
+   :context==='contact'
+   ?'放在联系问题里，它提醒你关注沟通质量：对方是否回应、是否愿意延续话题，以及是否尊重你的表达。'
+   :context==='career'||context==='study'
+   ?'放在目标问题里，它指向你目前的资源、准备程度与执行节奏。把抽象的“会不会成功”拆成下一项可以完成的任务。'
+   :'放在你这次的问题里，它不是孤立的吉凶标签，而是在说明'+domain+'中需要留意的部分。';
+  return {position,card,reversed,keywords:cardSignal(card,reversed),meaning,tailored,action};
+ });
+ const followups=context==='reconcile'
+  ?['对方现在还有主动修复关系的意愿吗？','如果我不主动联系，关系接下来会怎样发展？','我们复合最大的现实阻碍是什么？','我现在主动联系，适合怎么开口？']
+  :context==='relationship'||context==='feelings'
+  ?['对方对这段关系的真实态度是什么？','这段关系目前最大的问题在哪里？','接下来一个月关系会有什么变化？','我应该继续投入还是先拉开距离？']
+  :context==='contact'
+  ?['对方看到我的消息后会如何回应？','我适合在什么状态下再次沟通？','这次沟通最需要避免什么？']
+  :context==='career'||context==='study'
+  ?['目前阻碍我前进的关键因素是什么？','接下来一个月最值得投入的方向是什么？','我该如何提高达成目标的机会？']
+  :context==='money'
+  ?['目前最需要注意的财务风险是什么？','怎样安排资源更稳妥？','接下来适合优先积累什么？']
+  :['这件事目前最关键的阻碍是什么？','接下来我最应该采取什么行动？','未来一个月可能出现什么变化？'];
+ const summary=spreadType==='three'
+  ?'过去牌说明事情如何走到今天；现在牌指出眼下最需要面对的现实；未来牌呈现的是在当前趋势延续时可能出现的方向。未来不是定局，你的选择仍会改变进程。'
+  :'单张牌抓的是这件事当前最值得注意的核心。它给出观察角度和行动提醒，不是对未来的保证。';
+ return {contextName:tarotContextName(context),verdict,details,summary,followups};
+}
+
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');
  const [introVisible,setIntroVisible]=useState(true);
@@ -118,10 +199,19 @@ export default function App(){
       <div className={'tarot-tableau '+(spread==='three'?'three-card':'')}>
        {drawnCards.length===0?<div className={'deck-placeholder '+(isDrawing?'is-drawing':'')}><div className="deck-fan"><div className="back-card fan-card fan-one"><span>玄</span><small>78 CARDS · XUANZHI</small></div><div className="back-card fan-card fan-two"><span>玄</span><small>78 CARDS · XUANZHI</small></div><div className="back-card fan-card fan-three"><span>玄</span><small>78 CARDS · XUANZHI</small></div></div><p>{isDrawing?'洗牌、静心 · 正在为你抽取':'牌组已就绪 · 78 张完整牌库'}</p></div>:drawnCards.map((item,index)=><div className="drawn-slot" key={item.card.id}><span className="position-label">{spread==='three'?['过去','现在','未来'][index]:'此刻指引'}</span><button className={'flip-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)} aria-label="翻开塔罗牌"><span className="flip-inner"><span className="flip-front"><span>玄</span><small>XUANZHI TAROT</small></span><span className={'flip-back '+(item.reversed?'is-reversed':'')}><small className="card-num">{item.card.number}</small><div className="tarot-art"><div className="art-orbit"></div><div className="art-sigil">{item.card.id.startsWith('major-')?['☀','✦','☾','♧','♜','☷','♡','☄','♌','☉','☯','⚖','♙','✺','⚗','♄','ϟ','☆','☽','☼','♧','♆','◎'][Number(item.card.id.split('-')[1])%23]:['✦','♡','⚔','✧'][Number(item.card.id.split('-')[0])]}</div><span>{item.card.id.startsWith('major-')?'大阿尔卡那 · 原型': ['火之权杖','水之圣杯','风之宝剑','土之星币'][Number(item.card.id.split('-')[0])]}</span></div><b>{item.card.name}</b><em>{item.card.english}</em><i>{item.reversed?'逆位':'正位'}</i></span></span></button></div>)}
       </div>
-      {drawnCards.length>0&&revealed&&<div className="tarot-readings">{drawnCards.map((item,index)=><article className="reading" key={item.card.id}><span className="gold-label">{spread==='three'?['过去 · 已发生的影响','现在 · 正在面对的课题','未来 · 可以发展的方向'][index]:'当下指引'} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3><p className="card-keywords">{item.reversed?item.card.reversed:item.card.upright}</p><p>{item.reversed?item.card.reversedMeaning:item.card.uprightMeaning}</p></article>)}
-       <p className="reading-summary">围绕「{topic}」{question.trim()?'，你提出的问题是：'+question.trim()+'。':'，'}这组牌更适合作为观察当下的视角，而不是替你决定结果。</p>
-        <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+(spread==='three'?'三张牌阵':'单张指引'),drawnCards.map((x,i)=>(spread==='three'?['过去','现在','未来'][i]:'指引')+'：'+x.card.name+'（'+(x.reversed?'逆位':'正位')+'）— '+(x.reversed?x.card.reversedMeaning:x.card.uprightMeaning)).join('\\n')+'\\n主题：'+topic+'\\n问题：'+(question.trim()||'未填写'))}>保存本次解读 <ChevronRight size={14}/></button>
-      </div>}
+      {drawnCards.length>0&&revealed&&(()=>{const reading=buildTarotReading(drawnCards,spread,topic,question);return <div className="tarot-readings">
+       <section className="tarot-verdict"><span className="gold-label">玄知 · 本次解读结论</span><h3>{reading.contextName}｜先看结论</h3><p className="verdict-question">{question.trim()||'本次没有填写具体问题，以下结合所选主题解读。'}</p><p className="verdict-answer">{reading.verdict}</p><small>以下内容依据本次抽到的牌面与正逆位展开，供你梳理现实情况。</small></section>
+       <div className="tarot-card-explanations"><h3>逐张看牌｜每张牌在回答什么</h3>{reading.details.map((item,index)=><article className="reading" key={item.card.id}>
+        <span className="gold-label">{item.position} · {item.reversed?'逆位':'正位'}</span><h3>{item.card.name} <small>{item.card.english}</small></h3>
+        <p className="card-keywords">关键词：{item.keywords}</p>
+        <p><b>这张牌的意思：</b>{item.meaning}</p>
+        <p><b>放在你的问题里：</b>{item.tailored}</p>
+        <p><b>你可以怎么做：</b>{item.action}</p>
+       </article>)}</div>
+       <section className="tarot-synthesis"><h3>把三张牌连起来看</h3><p>{reading.summary}</p><p>综合判断时，别只盯着某一张“好牌”或“坏牌”。请把牌面提示与现实中的沟通、行动、时间和边界一起考虑。</p></section>
+       <section className="tarot-followups"><h3>接下来还可以继续问</h3><p>从本次结果延伸出几个更具体的问题，点击即可带入下一次抽牌：</p><div className="followup-list">{reading.followups.map((prompt,i)=><button type="button" key={prompt} onClick={()=>{setQuestion(prompt);setSpread('three');setDrawnCards([]);setRevealed(false);}}><span>{String(i+1).padStart(2,'0')}</span>{prompt}<ChevronRight size={15}/></button>)}</div></section>
+       <button className="text-btn" onClick={()=>saveRecord('塔罗 · '+reading.contextName,reading.verdict+'\\n'+reading.details.map(x=>x.card.name+'（'+(x.reversed?'逆位':'正位')+'）：'+x.meaning+' '+x.tailored).join('\\n')+'\\n问题：'+(question.trim()||'未填写'))}>保存本次完整解读 <ChevronRight size={14}/></button>
+      </div>})()}
       <button className="primary-btn" disabled={isDrawing} onClick={()=>{if(drawnCards.length===0){startDraw()}else if(!revealed){setRevealed(true)}else{startDraw()}}}><Sparkles size={16}/>{isDrawing?'正在抽取…':drawnCards.length===0?'开始抽牌':revealed?'重新洗牌抽取':'翻开牌面'}</button>
       <p className="hint">完整78张牌，每次抽取不重复，正逆位各有随机机会。牌义用于自我反思与文化体验，不代表确定预言。</p>
      </div>}
