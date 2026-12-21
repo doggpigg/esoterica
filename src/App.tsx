@@ -149,7 +149,7 @@ function questionSpecificLine(card:TarotCard,reversed:boolean,context:TarotConte
  else core=reversed?'现实条件不足，结果暂时不稳。':'靠持续投入有机会得到实际进展。';
  return target+'：'+core+(spreadType==='three'?(index===0?'（过去的成因）':index===1?'（现在的关键）':'（未来的趋势）'):'');
 }
-function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,position:number,questionText:string,spreadType:'single'|'three'){
+function plainCardMeaning(card:TarotCard,reversed:boolean,context:TarotContext,position:number,questionText:string='',spreadType:'single'|'three'='single'){
  return questionSpecificLine(card,reversed,context,questionText,position,spreadType)||baseCardMeaning(card,reversed,context,position);
 }
 function applyCardToQuestion(card:TarotCard,reversed:boolean,context:TarotContext){
