@@ -54,9 +54,10 @@ type TarotContext = 'relationship'|'reconcile'|'feelings'|'contact'|'career'|'mo
 function getTarotContext(q:string,topic:string):TarotContext {
  const v=q.toLowerCase();
  if(/复合|复合吗|挽回|前任|和好|分手/.test(v)) return 'reconcile';
- if(/喜欢我|爱我|感情|恋爱|关系|对象|伴侣|暧昧|第三者/.test(v)) return 'relationship';
- if(/想法|感觉|心意|怎么看我|在想什么/.test(v)) return 'feelings';
- if(/联系|消息|找我|主动|见面|回复/.test(v)) return 'contact';
+ if(/对方.*(想法|感觉|心意|喜欢|爱不爱|在想什么)|喜欢我吗|爱我吗|怎么看我|在意我吗|有没有好感|真实心意|明确表达/.test(v)) return 'feelings';
+ if(/联系|消息|找我|主动联系|见面|回复|靠近我|会不会来找/.test(v)) return 'contact';
+ if(/继续等|还要等|值得等|该不该等|继续还是|及时止损|要不要分开|是否分手/.test(v)) return 'choice';
+ if(/喜欢我|爱我|感情|恋爱|关系|对象|伴侣|暧昧|第三者|付出吗|最大的问题/.test(v)) return 'relationship';
  if(/工作|事业|职场|面试|升职|同事|创业/.test(v)) return 'career';
  if(/钱|财运|收入|投资|消费|财富/.test(v)) return 'money';
  if(/考试|学习|学业|论文|作品集|毕业/.test(v)) return 'study';
@@ -229,10 +230,11 @@ function synthesizeThree(cards:Array<{card:TarotCard;reversed:boolean}>,context:
  const cardByCard='过去的'+p.card.name+(p.reversed?'逆位':'正位')+'：'+plainCardMeaning(p.card,p.reversed,context,0)+' 现在的'+c.card.name+(c.reversed?'逆位':'正位')+'：'+plainCardMeaning(c.card,c.reversed,context,1)+' 未来的'+f.card.name+(f.reversed?'逆位':'正位')+'：'+plainCardMeaning(f.card,f.reversed,context,2); return '牌序：'+names.join(' → ')+ '。'+cardByCard+' '+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
 }
 
-function relationshipVerdict(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext){
+function relationshipVerdict(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext,questionText:string){
  const first=cards[0], names=cards.map(x=>x.card.name+(x.reversed?'逆位':'正位')).join('、');
  const card=first.card.name, rev=first.reversed, count=cards.filter(x=>x.reversed).length;
- const contextLead=context==='reconcile'?'关于复合：':context==='feelings'?'关于对方的心意：':context==='contact'?'关于要不要联系：':'关于这段关系：';
+ const q=questionText.toLowerCase();
+ const contextLead=context==='reconcile'?'关于复合：':context==='feelings'?'关于对方的心意：':context==='contact'?'关于联系与回应：':context==='choice'?'关于是否继续等待：':'关于这段关系：';
  const readings:Record<string,[string,string]>={
   '恋人':['吸引和情感连接是这次牌面的重点，但真正的考验是双方是否愿意做出同等选择。别只确认彼此喜欢，还要确认想不想认真经营。','感情与选择出现了分岔：可能仍有牵挂，却未必对未来有相同期待。先问清楚彼此想要什么，不要用猜测代替答案。'],
   '恶魔':['强烈吸引、依赖或不甘心可能混在一起。你们之间未必没有感觉，但要分清靠近是出于珍惜，还是害怕失去和习惯性拉扯。','这段互动容易被占有欲、反复试探或不健康的依赖牵着走。即使舍不得，也要先看它是否让你持续受伤。'],
@@ -257,6 +259,19 @@ function relationshipVerdict(cards:Array<{card:TarotCard;reversed:boolean}>,cont
   core=(suitCore[suit]||'牌面提醒你观察关系中的真实互动，不要只凭一时情绪判断。')+(rank==='十'?' 尤其要留意长期累积的压力是否已经超出双方承受范围。':rank==='五'?' 眼下的失落或冲突需要被正面处理。':'');
  }
  const lens=context==='reconcile'?'复合不是回到从前，而是确认旧问题有没有改变。':context==='feelings'?'这不能直接证明对方心里怎么想，重点是对方有没有用行动表达。':context==='contact'?'如果要联系，目的应是开启一次清楚的对话，而不是用消息测试自己的重要性。':'判断关系是否值得继续，要看双方能否回应需求、尊重边界并承担责任。';
+ if(/为什么|原因|问题是什么|最大的问题|矛盾/.test(q)){
+  core='这次更需要追查问题的来源，而不是急着判断结局。重点观察反复出现的冲突：是沟通方式、投入不对等，还是双方期待根本不同。把最近一次具体争执拆开看，比笼统地问“还爱不爱”更接近症结。';
+ }else if(/付出|认真|承诺|行动|靠近|主动/.test(q)){
+  core='这次判断重点放在对方是否愿意承担关系中的实际责任。主动不只是偶尔发消息，还包括安排时间、兑现约定、在出现分歧时愿意面对。若只有口头表示而没有持续行动，就先不要替这段关系加上承诺。';
+ }else if(/等|等待|止损|继续还是|分开/.test(q)){
+  core='这次不是让你无限期等待一个答案。给自己设定清楚的观察期限，并明确你需要看到什么改变；期限内若仍然只有你主动、问题也没有被正面处理，就要认真考虑把精力收回来。';
+ }else if(/联系|消息|回复|找我|见面/.test(q)){
+  core='这次关注的是沟通能否真正发生。一次回复可能只是礼貌或当下有空，后续是否延续话题、是否提出见面、是否愿意谈重要问题，才更能说明对方有没有继续靠近的意愿。';
+ }else if(/未来|一个月|发展|变化/.test(q)){
+  core='接下来值得观察的不是某个戏剧性的转折，而是相处模式有没有改变。留意沟通是否更稳定、冲突后能否修复，以及双方是否把说过的话落实。若这些细节没有变化，关系走向通常也难有实质不同。';
+ }else if(/想法|心意|喜欢|爱我|在意|好感/.test(q)){
+  core='牌面无法直接读取对方的内心。这次更适合观察好感有没有落在行动上：是否主动了解你、记得你说过的事、愿意安排相处时间，并在你表达需求时认真回应。';
+ }
  const spreadNote=cards.length===3?' 三张牌为「'+names+'」，结论还要结合过去、现在与未来的变化来看。':' 本次抽到「'+names+'」，它给出的不是对方内心的确定答案，而是当前关系值得留意的信号。';
  const tone=count>=2?'目前阻力和未解决的问题偏多。':'牌面没有把路完全封住，但机会需要双方行动来支撑。';
  return contextLead+core+' '+lens+' '+tone+spreadNote;
@@ -267,7 +282,7 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
  const love=['relationship','reconcile','feelings','contact'].includes(context);
  let verdict='';
  if(love){
-  verdict=relationshipVerdict(cards,context);
+  verdict=relationshipVerdict(cards,context,questionText);
  }else if(context==='career'||context==='study'){
   verdict=reversedCount>=2?'直说：目前成功条件还不够，主要任务是补准备、修正方法，而不是继续盲目加量。先列出最影响结果的一个短板，集中解决。':'直说：可以继续推进，当前更重要的是执行而不是等待。把目标拆成一周内能完成的任务，并检查实际成果。';
  }else if(context==='money'){
@@ -279,7 +294,7 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
  }
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
  const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:spreadType==='three'?positionReading(item.card,item.reversed,context,i):applyCardToQuestion(item.card,item.reversed,context),action:spreadType==='three'?(i===0?'回看过去：写下这段经历中反复出现、却一直没有解决的一件事。':i===1?'处理当下：针对目前最明显的问题，进行一次具体沟通或完成一个实际步骤。':'观察后续：给自己设定一个观察期限，只根据对方/环境的持续行动判断是否继续投入。'):actionForCard(item.card,item.reversed,context)}));
- const followups=context==='reconcile'?['对方会不会主动联系我？','如果我不挽回，我们还会有交集吗？','我们分手的核心问题能不能解决？','我现在联系对方，应该说什么？']:context==='feelings'?['对方接下来会用行动靠近我吗？','对方为什么没有明确表达？','我应该继续等对方吗？']:context==='relationship'?['这段关系最大的问题是什么？','对方愿意为这段关系付出吗？','未来一个月关系会有什么变化？','我应该继续还是及时止损？']:context==='contact'?['我发消息后，对方可能怎么回应？','多久没有回应，我就该停止等待？','下一次沟通要避免说什么？']:context==='career'?['我目前最需要补上的能力是什么？','这份工作值得继续做下去吗？','未来一个月有机会出现吗？']:context==='study'?['我现在最影响成绩/进度的问题是什么？','怎样安排接下来的学习？','这次考试/项目应该重点准备什么？']:context==='money'?['我目前最大的财务风险是什么？','这笔支出现在有必要吗？','怎样做能让财务更稳定？']:['这件事最大的阻碍是什么？','我下一步应该先做哪件事？','如果我保持现状，一个月后会怎样？'];
+ const followups=context==='reconcile'?['如果重新开始，之前的矛盾会再次出现吗？','对方是否愿意为复合做出实际改变？','我该如何判断对方是真心还是一时不舍？','如果不再主动挽回，我会迎来怎样的变化？']:context==='feelings'?['对方的好感会落实为主动行动吗？','对方在这段关系里最顾虑的是什么？','我表达真实需求后，对方会如何回应？','我该看哪些细节判断对方是否认真？']:context==='relationship'?['你们之间反复出现的矛盾根源是什么？','双方的付出与期待是否对等？','如果坦诚谈一次边界，关系会如何变化？','这段关系还有哪些现实问题没有解决？']:context==='contact'?['对方不回复时，我该如何理解这个信号？','怎样开口才能避免再次陷入争执？','如果对方回复了，下一步要观察什么？']:context==='choice'?['我继续等待需要设定什么底线？','如果我把注意力收回自己，关系会有什么变化？','对方需要做出哪些改变才值得继续？']:context==='career'?['我目前最需要补上的能力是什么？','这份工作值得继续做下去吗？','未来一个月有机会出现吗？']:context==='study'?['我现在最影响成绩/进度的问题是什么？','怎样安排接下来的学习？','这次考试/项目应该重点准备什么？']:context==='money'?['我目前最大的财务风险是什么？','这笔支出现在有必要吗？','怎样做能让财务更稳定？']:['这件事最大的阻碍是什么？','我下一步应该先做哪件事？','如果我保持现状，一个月后会怎样？'];
  const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌不是对未来的保证，而是把你现在最需要面对的问题指出来。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
 }
