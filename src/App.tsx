@@ -191,6 +191,44 @@ function actionForCard(card:TarotCard,reversed:boolean,context:TarotContext){
   : '接下来：今天就完成一个具体步骤，例如发出必要询问、整理资料或安排时间。完成后根据实际反馈调整，不要只在脑中反复推演。';
 }
 
+
+function positionReading(card:TarotCard,reversed:boolean,context:TarotContext,index:number){
+ const stage=index===0?'past':index===1?'present':'future';
+ const name=card.name;
+ const base=plainCardMeaning(card,reversed,context,index);
+ const domain=context==='reconcile'?'你们分开的原因与旧关系':context==='feelings'?'对方表现出来的态度':context==='relationship'?'你们日常相处的状态':context==='contact'?'你们最近的沟通':context==='career'?'你的工作处境':context==='study'?'你的学习进度':context==='money'?'你的财务状况':context==='choice'?'你面对的选择':'这件事的发展';
+ if(stage==='past'){
+  const opening=reversed?'回头看，之前的问题很可能不是突然出现的。':'这张过去牌指向事情最初形成的原因。';
+  const specifics=context==='reconcile'?'它更像在说：分开前已经有一些需求没有被回应，或同一个矛盾反复发生。分手不是唯一的问题，真正留下来的，是那个一直没被解决的相处模式。':context==='feelings'||context==='relationship'?'它提示你们之前的互动可能留下了一个惯性：有人习惯主动，有人习惯沉默；有人想确认关系，有人却没有给出明确答复。':context==='contact'?'之前的沟通方式可能已经让双方形成防备，例如一方追问、一方回避，后来连普通聊天也变得有压力。':context==='career'?'过去的选择、工作分配或沟通方式，可能把你带到了现在的位置。别把所有结果都归咎于最近一次失误。':context==='study'?'之前的学习习惯和时间安排正在影响现在的表现，尤其是一直没补上的基础问题。':context==='money'?'过去的消费、收入变化或没有预留的支出，可能是目前财务压力的来源。': '之前某个决定或一直拖延的问题，正在影响现在的局面。';
+  return opening+specifics+' 这张牌的提醒是：先承认事情是怎样一步步走到今天的，不要只盯着最近发生的那件事。牌面关键词：'+base;
+ }
+ if(stage==='present'){
+  const specifics=context==='reconcile'?'现在最重要的不是猜对方有没有想你，而是看对方有没有实际修复关系的动作：愿不愿意谈问题、是否承担自己的责任、能不能持续沟通。':context==='feelings'?'现在能确认的只有对方表现出来的行为。若对方忽冷忽热、只在需要陪伴时出现，就不能把这种联系直接当成认真承诺。':context==='relationship'?'目前相处的核心问题，需要落到具体行为上：谁在主动解决矛盾，谁在回避谈话，彼此的需求有没有被认真对待。':context==='contact'?'眼下的沟通状态比猜测更重要。对方是否回复、是否延续话题、是否愿意把事情说清楚，这些比一句客套话更能说明问题。':context==='career'?'现在要分清是能力问题、资源问题，还是目标和要求本身不清楚。没有弄清原因之前，单纯加班或自责不一定能改善局面。':context==='study'?'当前最该面对的是实际进度：哪些知识点不会、哪些任务没完成、哪种练习反复出错。先抓住最明显的短板。':context==='money'?'现在先看真实数字：固定支出、可用余额、欠款和潜在成本。不要因为期待回报而忽略自己能承受的损失。':'眼前真正卡住你的，是一个需要被说清楚或做出取舍的现实问题。把猜测放一边，先确认目前有哪些事实。';
+  return (reversed?'这张牌指出当前有阻力，事情并没有按你期待的方向顺利发展。':'这张牌说明当前仍有可以处理的空间，但不能只靠等待。')+specifics+' 牌面关键词：'+base;
+ }
+ const specifics=context==='reconcile'?'接下来短期内，关系能否重新靠近，取决于对方是否愿意主动谈清楚旧问题。如果只有你发消息、解释和让步，关系即使恢复联系，也容易重复以前的模式。':context==='feelings'?'接下来不要只等一句表白或暧昧暗示。真正值得留意的是对方是否持续主动、是否安排见面，以及是否愿意把关系说清楚。':context==='relationship'?'接下来会出现一个检验关系的机会：把最在意的事情说出来，观察对方是愿意一起解决，还是继续回避。这个反应比短暂的甜蜜更有参考价值。':context==='contact'?'接下来可能出现沟通机会，但不代表所有误会会一次解决。把话题集中在一件事上，留意对方是否愿意认真回应。':context==='career'?'接下来更可能通过一次具体任务、面试、反馈或合作来检验方向。准备好能展示的成果，比反复担心结果更有用。':context==='study'?'接下来能否改善，取决于你是否针对薄弱环节练习并复盘。若只是延长学习时间，却不检查错误，进展可能仍然有限。':context==='money'?'接下来要留意实际账单、合同条件和现金流变化。不要把尚未兑现的收入当成已经到手的钱。':'接下来局面会由你的下一步选择推动。先做一个成本可控、能获得真实反馈的行动，再决定是否继续投入。';
+  return (reversed?'如果目前的做法不变，类似的阻碍可能还会持续。':'如果你愿意采取具体行动，局面有机会向前推进。')+specifics+' 这不是注定发生的结果，而是当前趋势下值得提前准备的方向。牌面关键词：'+base;
+}
+function synthesizeThree(cards:Array<{card:TarotCard;reversed:boolean}>,context:TarotContext){
+ const [p,c,f]=cards;
+ const names=cards.map(x=>x.card.name+(x.reversed?'（逆位）':'（正位）'));
+ const reversed=cards.filter(x=>x.reversed).length;
+ const tension=p.reversed!==c.reversed||c.reversed!==f.reversed;
+ const subject=context==='reconcile'?'复合':context==='feelings'?'对方的心意':context==='relationship'?'这段关系':context==='contact'?'重新联系':context==='career'?'工作发展':context==='study'?'学习或考试':context==='money'?'财务安排':context==='choice'?'眼前的选择':'这件事';
+ let story='';
+ if(context==='reconcile') story=reversed>=2?'这组三张牌的重点不是“还有没有感情”，而是旧问题是否真的结束。过去留下的矛盾仍在影响现在；如果现在依然只有你想把关系拉回来，对方却没有明确行动，短期复合就缺少现实基础。未来最需要验证的是：对方是否愿意主动谈分手原因，并提出具体改变。':'这组牌显示，复合并非完全没有空间，但不能把重新联系误认为关系已经修复。过去的相处问题需要被说开，现在双方要拿出实际态度；未来若能持续沟通、共同改变，才有重新开始的条件。若只有怀念，没有行动，关系仍会停在原地。';
+ else if(context==='feelings') story='这组三张牌不能替对方读心，但能帮你看清互动变化：过去的相处经验影响了现在的表达方式；现在要看对方是否稳定回应，而不是偶尔热情；未来请用持续主动、兑现约定和愿意明确关系这三项行为判断，不要只凭一句话下结论。';
+ else if(context==='relationship') story=reversed>=2?'关系目前的难点在于旧问题没有被真正处理。过去形成的相处习惯延续到现在，导致一方可能越来越累，另一方却没有意识到严重性。若未来仍然回避沟通、只在争吵后短暂和好，同样的问题还会回来。要改变走向，必须把一个具体矛盾谈清楚，并确认双方愿意怎么做。':'这段关系经历过磨合，但现在仍有调整空间。过去的经验让你们知道彼此在意什么；当下需要把期待和边界讲明白；未来能否稳定，取决于双方是否持续兑现承诺，而不是只在气氛好的时候表现亲密。';
+ else if(context==='contact') story='三张牌呈现的是沟通从过去到未来的变化。过去的误会或互动方式可能让对话变得谨慎；现在先判断对方是否愿意回应；未来即使重新联系，也建议从一个具体、轻量的话题开始。一次回复只代表愿意沟通，不等于所有问题都解决。';
+ else if(context==='career') story='这组三张牌更像一条工作进展线：过去的经验和准备决定了你现在的起点；当前的任务是找出最影响结果的能力或资源短板；未来的机会要靠可展示的成果承接。若只焦虑结果、不补齐短板，进度很难明显变化。';
+ else if(context==='study') story='这组三张牌把学习过程分成了原因、现状和下一步。过去的学习方法造成了现在的基础差异；目前最重要的是找出反复出错的知识点；未来若能针对错误练习并复盘，成绩或完成度才有机会提升。只增加时长、不调整方法，效果可能有限。';
+ else if(context==='money') story='这组三张牌提醒你把过去的收支习惯、当前的现金流和接下来的风险连起来看。不要只看可能得到多少，也要看必须支出多少、最坏会损失多少。未来做决定前先核对数字和条件，不要把希望当成确定收入。';
+ else if(context==='choice') story='过去的经历解释了你为什么难以决定；现在真正需要比较的是两个选项的成本、收益和风险；未来不必一次押上全部，可以先做一个低成本测试，用真实反馈缩小选择范围。';
+ else story='过去的经历造成了现在的局面；当前牌指出最需要处理的核心问题；未来牌提醒你，如果继续原来的做法，事情可能沿着相似方向发展。改变结果的关键，是把眼下能控制的一件事落实，而不是等待牌面替你决定。';
+ const pattern=tension?'三张牌的正逆位并不完全一致，说明事情不是单向发展：有些部分正在改善，另一些问题仍未解决。':'三张牌的正逆位倾向较一致，整件事的主线相对明确，但仍要以现实行动验证。';
+ return '牌序：'+names.join(' → ')+ '。'+story+' '+pattern+' 因此，对“'+subject+'”最实际的判断是：不要只问结果会不会发生，先看未来一段时间里对方/环境是否出现可验证的改变。';
+}
+
 function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spreadType:'single'|'three',topicName:string,questionText:string){
  const context=getTarotContext(questionText,topicName);
  const reversedCount=cards.filter(x=>x.reversed).length;
@@ -214,9 +252,9 @@ function buildTarotReading(cards:Array<{card:TarotCard;reversed:boolean}>,spread
   verdict=reversedCount>=2?'直说：目前不适合急着推进。先解决眼前最具体的障碍，再决定下一步。':'直说：可以采取行动，不必一直等待。先做一件能验证方向的小事，再根据结果调整。';
  }
  const labels=spreadType==='three'?['过去发生了什么','现在实际是什么状态','接下来可能怎么发展']:['这张牌给你的直接回答'];
- const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:applyCardToQuestion(item.card,item.reversed,context),action:actionForCard(item.card,item.reversed,context)}));
+ const details=cards.map((item,i)=>({position:labels[i]||labels[0],card:item.card,reversed:item.reversed,keywords:cardSignal(item.card,item.reversed),meaning:plainCardMeaning(item.card,item.reversed,context,i),application:spreadType==='three'?positionReading(item.card,item.reversed,context,i):applyCardToQuestion(item.card,item.reversed,context),action:spreadType==='three'?(i===0?'回看过去：写下这段经历中反复出现、却一直没有解决的一件事。':i===1?'处理当下：针对目前最明显的问题，进行一次具体沟通或完成一个实际步骤。':'观察后续：给自己设定一个观察期限，只根据对方/环境的持续行动判断是否继续投入。'):actionForCard(item.card,item.reversed,context)}));
  const followups=context==='reconcile'?['对方会不会主动联系我？','如果我不挽回，我们还会有交集吗？','我们分手的核心问题能不能解决？','我现在联系对方，应该说什么？']:context==='feelings'?['对方接下来会用行动靠近我吗？','对方为什么没有明确表达？','我应该继续等对方吗？']:context==='relationship'?['这段关系最大的问题是什么？','对方愿意为这段关系付出吗？','未来一个月关系会有什么变化？','我应该继续还是及时止损？']:context==='contact'?['我发消息后，对方可能怎么回应？','多久没有回应，我就该停止等待？','下一次沟通要避免说什么？']:context==='career'?['我目前最需要补上的能力是什么？','这份工作值得继续做下去吗？','未来一个月有机会出现吗？']:context==='study'?['我现在最影响成绩/进度的问题是什么？','怎样安排接下来的学习？','这次考试/项目应该重点准备什么？']:context==='money'?['我目前最大的财务风险是什么？','这笔支出现在有必要吗？','怎样做能让财务更稳定？']:['这件事最大的阻碍是什么？','我下一步应该先做哪件事？','如果我保持现状，一个月后会怎样？'];
- const summary=spreadType==='three'?'过去牌：事情为什么走到今天。现在牌：眼下最需要面对的问题。未来牌：如果双方都不改变，事情可能沿着什么方向发展。未来牌不是保证，现实行动会改变结果。':'单张牌不是对未来的保证，而是把你现在最需要面对的问题指出来。';
+ const summary=spreadType==='three'?synthesizeThree(cards,context):'单张牌不是对未来的保证，而是把你现在最需要面对的问题指出来。';
  return {contextName:tarotContextName(context),verdict,details,summary,followups};
 }
 
